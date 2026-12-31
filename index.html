@@ -262,7 +262,7 @@ body.touch #muteb{left:18px;bottom:150px;transform:none}
     <div id="freqs" class="flist"></div>
     <div id="flist" class="flist"></div>
   </div>
-  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 28 - 2026-12-31</div>
+  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 29 - 2026-12-31</div>
 </div>
 
 <div id="lobby" class="ov hidden">
@@ -639,7 +639,7 @@ function act(m){if(net.role==='client'){if(net.conn&&net.conn.open)net.conn.send
 
 /* ======================= input ======================= */
 addEventListener('keydown',e=>{
- if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'&&e.target.id==='chatin')sendChat();return}
+ if(e.target&&e.target.tagName==='INPUT'&&e.target.offsetParent!==null){if(e.key==='Enter'&&e.target.id==='chatin')sendChat();return}
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&G&&G.state!=='title')e.preventDefault();
  if(e.repeat){keys[e.code]=true;return}
  keys[e.code]=true;
@@ -663,14 +663,25 @@ $('bRole').onclick=()=>G&&G.state==='play'&&doRole();
 $('minix').onclick=()=>closeMini();
 
 /* ======================= actions (local checks) ======================= */
-function nearStation(p){if(p.spec)return null;let best=null,bd=26;for(const s of S){const d=Math.hypot(p.x-s.cx,p.y-s.cy);if(d>=bd)continue;
- if(s.type==='lights'){if(G.lights.out){best=s;bd=d}}else if(s.type==='vitals'||s.type==='cams'){best=s;bd=d}else if(p.tasks.some(t=>t.s===s.i&&!t.done)){best=s;bd=d}}return best}
+function nearStation(p){
+ if(p.spec)return null;
+ const r=p.ghost?38:28;
+ let taskS=null,taskD=r,utilS=null,utilD=r;
+ for(const s of S){
+  const d=Math.hypot(p.x-s.cx,p.y-s.cy);if(d>=r)continue;
+  if(s.type==='lights'){if(G.lights.out&&!p.ghost&&d<utilD){utilS=s;utilD=d}}
+  else if(s.type==='vitals'||s.type==='cams'){if(d<utilD){utilS=s;utilD=d}}
+  else if(p.tasks.some(t=>t.s===s.i&&!t.done)){if(d<taskD){taskS=s;taskD=d}}
+ }
+ if(p.ghost)return taskS||utilS;
+ return (taskS&&(!utilS||taskD<=utilD))?taskS:utilS;
+}
 function nearButton(p){return !p.ghost&&p.buttons>0&&G.meetCd<=0&&Math.hypot(p.x-BUTTON.x,p.y-BUTTON.y)<34}
 function nearBody(p){if(p.ghost||p.inVent>=0)return null;let best=null,bd=40;for(const b of bodies){if(b.reported)continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){best=b;bd=d}}return best}
 function killTarget(p){if(!p.isThief||p.ghost||p.kcd>0||p.inVent>=0)return null;let best=null,bd=26;for(const o of P){if(o===p||!o.alive||o.isThief||o.inVent>=0)continue;const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<bd){best=o;bd=d}}return best}
 function shootTarget(p){if(p.role!=='sheriff'||p.abil<=0||p.ghost||!p.alive||p.inVent>=0)return null;let best=null,bd=34;for(const o of P){if(o===p||!o.alive||o.inVent>=0)continue;const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<bd&&los(p.x,p.y,o.x,o.y)){best=o;bd=d}}return best}
 function nearVent(p,r){let bi=-1,bd=r;VENTS.forEach((v,i)=>{const d=Math.hypot(p.x-v.cx,p.y-v.cy);if(d<bd){bd=d;bi=i}});return bi}
-function doUse(){const p=me();if(p.inVent>=0)return;const s=nearStation(p);if(s){openStation(s);return}if(nearButton(p))act({t:'button'})}
+function doUse(){const p=me();if(G.mini||p.inVent>=0)return;const s=nearStation(p);if(s){openStation(s);return}if(nearButton(p))act({t:'button'})}
 function doReport(){if(nearBody(me()))act({t:'report'})}
 function doKill(){if(killTarget(me()))act({t:'kill'})}
 function doSabotage(){const p=me();if(!p.isThief||p.ghost||G.mini)return;openMini('sab','Sabotage',()=>{})}
@@ -696,11 +707,13 @@ function hostHandle(id,m){
  if(m.t==='say'){doSay(id,m.x);return}
  if(G.state!=='play')return;
  switch(m.t){
-  case 'task':{if(G.alarm)break;const tk=p.tasks.find(t=>t.s===m.s&&!t.done),s=S[m.s];if(tk&&s&&Math.hypot(p.x-s.cx,p.y-s.cy)<42){tk.done=true;if(s.type==='scan')p.scanning=false;if(!p.isThief){G.done++;checkWin()}}break}
+  case 'task':{if(G.alarm&&!p.ghost)break;const tk=p.tasks.find(t=>t.s===m.s&&!t.done),s=S[m.s];
+   const okPos=s&&(Math.hypot(p.x-s.cx,p.y-s.cy)<72||(m.x!=null&&m.y!=null&&Math.hypot(m.x-s.cx,m.y-s.cy)<48));
+   if(tk&&okPos){tk.done=true;if(s.type==='scan')p.scanning=false;if(!p.isThief){G.done++;checkWin()}net.snapT=0}break}
   case 'scan':{const sc=S.find(s=>s.type==='scan');p.scanning=!!(m.on&&!p.isThief&&p.alive&&!p.ghost&&sc&&Math.hypot(p.x-sc.cx,p.y-sc.cy)<42);break}
   case 'cams':{p.watchingCams=!!(m.on&&p.alive&&!p.ghost&&!G.camOff&&CAMDESK&&Math.hypot(p.x-CAMDESK.cx,p.y-CAMDESK.cy)<42);break}
-  case 'fixcams':if(G.camOff&&CAMDESK&&Math.hypot(p.x-CAMDESK.cx,p.y-CAMDESK.cy)<42)fixCams();break;
-  case 'lights':if(G.lights.out&&Math.hypot(p.x-LIGHTS.cx,p.y-LIGHTS.cy)<42)fixLights();break;
+  case 'fixcams':if(G.camOff&&!p.ghost&&CAMDESK&&Math.hypot(p.x-CAMDESK.cx,p.y-CAMDESK.cy)<42)fixCams();break;
+  case 'lights':if(G.lights.out&&!p.ghost&&Math.hypot(p.x-LIGHTS.cx,p.y-LIGHTS.cy)<42)fixLights();break;
   case 'button':if(nearButton(p)&&!G.btnAnim){p.buttons--;triggerButton(p,false)}break;
   case 'report':{const b=nearBody(p);if(b&&!G.btnAnim)reportBody(p,b);break}
   case 'kill':{const v=killTarget(p);if(v&&!G.btnAnim)knockOut(p,v);break}
@@ -929,7 +942,7 @@ function knockOut(k,v){
  body.near=shuffle([...new Set([kid].concat(nearIds))]);
  fxAll('ko',v.x,v.y,v.color);
  k.x=v.x;k.y=v.y;k.kcd=opts.kcd+(isSolo()&&k.isBot?12:0);k.tpSeq++;sfxAll('kill');
- if(!v.isBot){v.ghost=true;alertTo(v.id,'YOU WERE KNOCKED OUT! HELP FROM THE SHADOWS',true)}
+ if(!v.isBot){v.ghost=true;v.inVent=-1;if(v.id===ME&&G.mini&&['sab','shift','lights','cambreak'].includes(G.mini.kind))closeMini();alertTo(v.id,'YOU WERE KNOCKED OUT! HELP FROM THE SHADOWS',true)}
  else if(!v.isThief)G.total-=v.tasks.filter(t=>!t.done).length;
  const solo=isSolo();
  for(const b of P){if(!b.isBot||!b.alive||b.isThief||b===v||b.inVent>=0)continue;
@@ -983,12 +996,12 @@ function showEnd(winner,why,roles,sroles){
 /* ======================= tasks / minigames ======================= */
 function openStation(s){
  const p=me();
- if(s.type==='lights'){openMini('lights','Flip All Switches',()=>{act({t:'lights'});sndDone()});return}
+ if(s.type==='lights'){if(p.ghost)return;openMini('lights','Flip All Switches',()=>{act({t:'lights'});sndDone()});return}
  if(s.type==='vitals'){openMini('vitals','Vitals Monitor',()=>{});return}
- if(s.type==='cams'){if(G.camOff)openMini('cambreak','Fix Camera Breaker',()=>{act({t:'fixcams'});sndDone()});else openMini('cams','Security Cameras',()=>{});return}
- if(G.alarm){showAlertLocal('ALARM! STOP THE ALARM FIRST!');return}
- const t=p.tasks.find(t=>t.s===s.i&&!t.done);
- const done=()=>{t.done=true;act({t:'task',s:s.i});if(!p.isThief)sndDone();else sfx(440,.1)};
+ if(s.type==='cams'){if(G.camOff&&!p.ghost)openMini('cambreak','Fix Camera Breaker',()=>{act({t:'fixcams'});sndDone()});else openMini('cams','Security Cameras',()=>{});return}
+ if(G.alarm&&!p.ghost){showAlertLocal('ALARM! STOP THE ALARM FIRST!');return}
+ const t=p.tasks.find(t=>t.s===s.i&&!t.done);if(!t)return;
+ const done=()=>{const cur=p.tasks.find(x=>x.s===s.i);if(cur)cur.done=true;act({t:'task',s:s.i,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10});if(!p.isThief)sndDone();else sfx(440,.1)};
  if(p.isThief){openMini('fake','Pretending To Work...',done);return}
  openMini(s.type,TASKNAME[s.type],done);
 }
@@ -1526,7 +1539,7 @@ function showEject(msg,ci,dur){
  const safeT=net.role==='client'?setTimeout(()=>{if(G&&G.state==='eject'&&!$('eject').classList.contains('hidden'))uiPlay()},dur+2200):null;
  ejStop=()=>{alive=false;cancelAnimationFrame(raf);clearInterval(typ);clearTimeout(endT);if(safeT)clearTimeout(safeT)};
 }
-function uiPlay(){stopEjectAnim();$('meet').classList.add('hidden');$('eject').classList.add('hidden');G.state='play';G.m=null;G.ej=null;G.myClue='';$('hud').classList.remove('hidden');lastTasksHTML=''}
+function uiPlay(){stopEjectAnim();$('meet').classList.add('hidden');$('eject').classList.add('hidden');$('role').classList.add('hidden');G.state='play';G.m=null;G.ej=null;G.myClue='';$('hud').classList.remove('hidden');lastTasksHTML='';if(document.activeElement&&document.activeElement.blur)try{document.activeElement.blur()}catch(e){}}
 function afterMeeting(){
  if(!G||G.state==='end')return;
  bodies=[];G.meetCd=10;G.alarm=null;G.locks=[];applyLocks([]);G.btnAnim=null;G.trails=[];G.ej=null;
@@ -1755,8 +1768,10 @@ function applySnap(s){
  G.alarm=s.al?{room:s.al.r,name:s.al.n,t:s.al.t,hold:s.al.h}:null;
  {const sig=JSON.stringify(s.dl||[]);if(sig!==G.lockSig)applyLocks(s.dl||[])}
  s.p.forEach(q=>{const p=P[q.id];if(!p||p.spec)return;
+  const wasGhost=p.ghost;
   if(q.id===ME){if(q.tp!==p.tpSeq){p.x=q.x;p.y=q.y;p.tpSeq=q.tp}}else{p.tx=q.x;p.ty=q.y;if(q.tp!==p.tpSeq||Math.hypot(p.x-q.x,p.y-q.y)>60){p.x=q.x;p.y=q.y;p.tpSeq=q.tp}}
-  p.alive=q.a;p.ghost=q.g;p.face=q.f;p.moving=q.m;p.inVent=q.v;p.kcd=q.k;p.buttons=q.b;p.scanning=!!q.sc;p.shiftId=q.sh==null?-1:q.sh;p.isThief=q.th;
+  p.alive=q.a;p.ghost=q.g;p.face=q.f;p.moving=q.m;p.inVent=q.g?-1:q.v;p.kcd=q.k;p.buttons=q.b;p.scanning=!!q.sc;p.shiftId=q.sh==null?-1:q.sh;p.isThief=q.th;
+  if(q.id===ME&&!wasGhost&&p.ghost&&G.mini&&['sab','shift','lights','cambreak'].includes(G.mini.kind))closeMini();
   if(q.tk)p.tasks=q.tk.map(([si,d])=>({s:si,done:!!d}));
   if(q.ro!==undefined){p.role=q.ro;p.abil=q.ab;p.cleanCd=q.cc;if(q.st!==undefined){p.shiftT=q.st;p.shiftCd=q.scd}}
  });
