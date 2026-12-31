@@ -262,7 +262,7 @@ body.touch #muteb{left:18px;bottom:150px;transform:none}
     <div id="freqs" class="flist"></div>
     <div id="flist" class="flist"></div>
   </div>
-  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 27 - 2026-12-31</div>
+  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 28 - 2026-12-31</div>
 </div>
 
 <div id="lobby" class="ov hidden">
@@ -608,7 +608,7 @@ const isHost=()=>net.role!=='client';
 const isSolo=()=>net.role==='solo';
 function mkPlayer(i,ci,name,hat,fit,fc){const sp=SPAWN[i]||[BUTTON.x,BUTTON.y];return{id:i,ci,name:name||NAMES[ci],hat:hat||'none',fit:fit||'plain',fc:fc||'',role:null,abil:0,cleanCd:0,shiftId:-1,shiftT:0,shiftCd:0,clue:null,clueIds:null,color:COLORS[ci],spr:getSprites(ci,hat,fit),x:sp[0],y:sp[1],tx:sp[0],ty:sp[1],alive:true,isThief:false,isBot:true,ghost:false,tasks:[],kcd:0,buttons:1,inVent:-1,tpSeq:0,scanning:false,watchingCams:false,trailT:0,cleared:{},
  face:0,moving:false,anim:0,mode:'idle',t:0,goal:null,fld:null,seen:{},susp:{},sawKiller:null,sawVent:false,lastRoom:'Lobby',rooms:['Lobby'],reactT:0,obsT:rnd(0,.3),huntT:rnd(0,.5),stuckT:0,lx:0,ly:0,chase:null,chaseT:0,cT:0,foundBody:null,fakeRoom:pick(ROOMS.map(r=>r.name))}}
-function newG(total){return{state:'intro',time:0,total,done:0,lights:{out:false,cd:25,fixer:null,fixT:0,zone:null},meetCd:8,alert:null,m:null,stepT:0,mini:null,alarmT:0,meetId:0,alarm:null,camOff:false,camFixer:null,camWatch:false,btnAnim:null,trails:[],seenScanned:{},fx:[],shake:0,locks:[],lockSig:'[]',myClue:'',kills:0,killTarget:5}}
+function newG(total){return{state:'intro',time:0,total,done:0,lights:{out:false,cd:25,fixer:null,fixT:0,zone:null},meetCd:8,alert:null,m:null,stepT:0,mini:null,alarmT:0,meetId:0,meetInfo:'',ejId:0,ej:null,endData:null,alarm:null,camOff:false,camFixer:null,camWatch:false,btnAnim:null,trails:[],seenScanned:{},fx:[],shake:0,locks:[],lockSig:'[]',myClue:'',kills:0,killTarget:5}}
 function newGame(humans,prefs){
  prefs=prefs||[];const used=new Set(),cis=[];
  for(let h=0;h<humans;h++){let ci=prefs[h]&&prefs[h].ci;if(ci==null||used.has(ci))ci=[...Array(COLORS.length).keys()].find(c=>!used.has(c));used.add(ci);cis.push(ci)}
@@ -949,8 +949,10 @@ function checkWin(){
 function endGame(winner,why){
  if(G.state==='end')return;
  const roles=P.map(p=>p.isThief?1:0),sroles=P.map(p=>p.role||'');
+ G.endData={w:winner,why,roles,sroles};
  bc({t:'end',w:winner,why,roles,sroles});
  showEnd(winner,why,roles,sroles);
+ net.snapT=0;hostSnap(1);
 }
 function showEnd(winner,why,roles,sroles){
  closeMini();stopEjectAnim();G.state='end';$('meet').classList.add('hidden');$('eject').classList.add('hidden');$('hud').classList.add('hidden');
@@ -1176,10 +1178,13 @@ function startMeeting(info){
  bots.forEach(b=>m.voteAt[b.id]=PHASE_TALK+rnd(1.5,12));
  const by=info.by.name;
  const infoTxt=info.body?`BODY FOUND: ${m.victim.name} IN ${m.room}`:(info.vent?`${by} SAW A VENT!`:`EMERGENCY BUTTON PRESSED BY ${by}`);
+ G.meetInfo=infoTxt;G.ej=null;
  chat(null,info.body?`${by} reported a body in ${m.room}.`:(info.vent?`${by} saw someone use a vent!`:`${by} called an emergency meeting.`),true);
- bc({t:'meet',info:infoTxt});openMeetingUI(infoTxt);
+ bc({t:'meet',id:G.meetId,info:infoTxt});openMeetingUI(infoTxt);
+ net.snapT=0;hostSnap(1);
 }
 function openMeetingUI(infoTxt){
+ stopEjectAnim();$('eject').classList.add('hidden');
  $('meet').classList.remove('hidden');$('mchat').innerHTML='';chatN=0;cardSig='';lastTitle='';
  $('minfo').textContent=infoTxt;sndMeet();refreshMeetingUI();
 }
@@ -1257,12 +1262,14 @@ function doReady(id){
  const cnt=hum.filter(p=>m.ready[p.id]).length;
  if(hum.length>1)chat(null,P[id].name.toUpperCase()+' IS READY TO VOTE ('+cnt+'/'+hum.length+').',true);
  if(hum.length&&cnt>=hum.length){m.t=PHASE_TALK;m.phase='vote';sfxAll('meet')}
+ net.snapT=0;
 }
 function doSus(id,tid){const m=G.m;if(!m||!P[id].alive||!P[tid]||!P[tid].alive||m.phase==='reveal'||m.phase==='done')return;
  chat(P[id],`I THINK ${P[tid].name.toUpperCase()} IS SUS!`);
  P.forEach(b=>{if(b.isBot&&b.alive&&b.sawKiller==null&&!b.cleared[tid])b.susp[tid]=(b.susp[tid]||0)+(b.isThief?0:(isSolo()?.8:1.2))});m.accused[tid]=(m.accused[tid]||0)+1;
  const voucher=P.find(b=>b.isBot&&b.alive&&!b.isThief&&b.cleared[tid]);
- if(voucher){m.events.push({t:m.t+rnd(.7,1.4),who:voucher,text:`NO WAY! I SAW ${P[tid].name.toUpperCase()} DO THE HEALTH SCAN!`,vouch:tid});m.events.sort((a,b)=>a.t-b.t)}}
+ if(voucher){m.events.push({t:m.t+rnd(.7,1.4),who:voucher,text:`NO WAY! I SAW ${P[tid].name.toUpperCase()} DO THE HEALTH SCAN!`,vouch:tid});m.events.sort((a,b)=>a.t-b.t)}
+ net.snapT=0;}
 function sendChat(){const i=$('chatin');const t=i.value.trim();if(!t)return;i.value='';act({t:'say',x:t.slice(0,80)})}
 $('chatsend').onclick=sendChat;
 function doSay(id,text){
@@ -1270,7 +1277,7 @@ function doSay(id,text){
  const p=P[id];if(!p||!p.alive)return;
  m.sayAt=m.sayAt||{};if(m.sayAt[id]!==undefined&&m.t-m.sayAt[id]<1)return;m.sayAt[id]=m.t;
  text=String(text).replace(/[<>&"]/g,'').trim().slice(0,80).toUpperCase();if(!text)return;
- chat(p,text);
+ chat(p,text);net.snapT=0;
  if(/SUS|VOTE|KILL|KO|VENT|SAW|THIEF|LIAR|DID|CAUGHT|IT'S/.test(text)){
   P.forEach(q=>{if(!q.alive||q.id===id||!text.includes(q.name.toUpperCase()))return;
    P.forEach(b=>{if(b.isBot&&b.alive&&b.sawKiller==null&&b!==q&&!b.cleared[q.id])b.susp[q.id]=(b.susp[q.id]||0)+(b.isThief?0:(isSolo()?.6:.9))});
@@ -1282,7 +1289,7 @@ function doSay(id,text){
  }
  if(Math.random()<.35){const o=pick(P.filter(b=>b.isBot&&b.alive));if(o){m.events.push({t:m.t+rnd(1,2.5),who:o,text:pick(['HMM... GOOD POINT.','I AGREE.','NOT SURE ABOUT THAT.','WHO ELSE SAW SOMETHING?','WE NEED PROOF.'])});m.events.sort((a,b)=>a.t-b.t)}}
 }
-function castVote(vid,tid){const m=G.m;if(!m||G.state!=='meeting'||m.phase!=='vote'||m.votes[vid]!==undefined||!P[vid].alive)return;if(tid!==-1&&!(P[tid]&&P[tid].alive))return;m.votes[vid]=tid;if(vid===ME)sndVote()}
+function castVote(vid,tid){const m=G.m;if(!m||G.state!=='meeting'||m.phase!=='vote'||m.votes[vid]!==undefined||!P[vid].alive)return;if(tid!==-1&&!(P[tid]&&P[tid].alive))return;m.votes[vid]=tid;if(vid===ME)sndVote();net.snapT=0}
 function botVote(b){
  const alive=P.filter(p=>p.alive&&p!==b),m=G.m,solo=isSolo();
  if(!b.isThief){
@@ -1328,7 +1335,9 @@ function resolveVotes(){
   msg=`${eject.name} WAS ${eject.isThief?'':'NOT '}A THIEF.\n${left} THIEF${left===1?'':'S'} REMAIN${left===1?'S':''}.`;ci=eject.id;
  }else msg='NO ONE WAS EJECTED.\n'+(tie&&max>0?'(TIE)':'(SKIPPED)');
  const dur=eject?5200:3400;
- bc({t:'eject',msg,ci,dur});showEject(msg,ci,dur);
+ G.ejId=(G.ejId||0)+1;G.ej={id:G.ejId,msg,ci,dur};G.state='eject';
+ bc({t:'eject',id:G.ejId,msg,ci,dur});showEject(msg,ci,dur);
+ net.snapT=0;hostSnap(1);
  setTimeout(afterMeeting,dur);
 }
 let ejStop=null;
@@ -1514,16 +1523,18 @@ function showEject(msg,ci,dur){
  raf=requestAnimationFrame(frame);
  let i=0;const typ=setInterval(()=>{tx.innerHTML=msg.slice(0,++i).replace(/\n/g,'<br>');if(i%2===0)sfx(800,.02,'square',.02);if(i>=msg.length)clearInterval(typ)},52);
  const endT=setTimeout(()=>clearInterval(typ),dur);
- ejStop=()=>{alive=false;cancelAnimationFrame(raf);clearInterval(typ);clearTimeout(endT)};
+ const safeT=net.role==='client'?setTimeout(()=>{if(G&&G.state==='eject'&&!$('eject').classList.contains('hidden'))uiPlay()},dur+2200):null;
+ ejStop=()=>{alive=false;cancelAnimationFrame(raf);clearInterval(typ);clearTimeout(endT);if(safeT)clearTimeout(safeT)};
 }
-function uiPlay(){stopEjectAnim();$('meet').classList.add('hidden');$('eject').classList.add('hidden');G.state='play';G.m=null;G.myClue='';$('hud').classList.remove('hidden');lastTasksHTML=''}
+function uiPlay(){stopEjectAnim();$('meet').classList.add('hidden');$('eject').classList.add('hidden');G.state='play';G.m=null;G.ej=null;G.myClue='';$('hud').classList.remove('hidden');lastTasksHTML=''}
 function afterMeeting(){
- if(G.state==='end')return;
- bodies=[];G.meetCd=10;G.alarm=null;G.locks=[];applyLocks([]);G.btnAnim=null;G.trails=[];
+ if(!G||G.state==='end')return;
+ bodies=[];G.meetCd=10;G.alarm=null;G.locks=[];applyLocks([]);G.btnAnim=null;G.trails=[];G.ej=null;
  P.forEach((p,i)=>{
   if(!p.alive&&!p.ghost){if(p.isBot){p.x=-999;p.y=-999}return}
   const sp=SPAWN[i]||[BUTTON.x,BUTTON.y];p.x=sp[0];p.y=sp[1];p.tpSeq++;p.inVent=-1;p.scanning=false;p.watchingCams=false;p.shiftId=-1;p.shiftT=0;p.shiftCd=Math.min(p.shiftCd,8);p.mode='idle';p.chase=null;p.sawKiller=null;p.sawVent=false;p.foundBody=null;p.reactT=0;p.seen={};p.susp={};p.fld=null;p.moving=false;p.clue=null;p.clueIds=null;if(p.role==='detective')p.abil=1;if(p.isThief)p.kcd=Math.max(p.kcd,isSolo()&&p.isBot?20:12)});
  bc({t:'play'});uiPlay();
+ net.snapT=0;hostSnap(1);
  checkWin();
 }
 
@@ -1678,6 +1689,7 @@ function update(dt){
  if(!G)return;
  if(net.role==='client'){clientUpdate(dt);return}
  if(G.state==='meeting'){updateMeeting(dt);hostSnap(dt);return}
+ if(G.state==='eject'||G.state==='end'){hostSnap(dt);return}
  if(G.state!=='play')return;
  G.time+=dt;
  G.camWatch=!G.camOff&&P.some(p=>p.alive&&p.watchingCams);
@@ -1702,12 +1714,12 @@ function update(dt){
  hostSnap(dt);
 }
 function hostSnap(dt){
- if(!net.conns.length)return;
- net.snapT-=dt;if(net.snapT>0)return;net.snapT=.066;
+ if(!net.conns.length||!G)return;
+ net.snapT-=dt;if(net.snapT>0)return;net.snapT=G.state==='play'?.08:.25;
  const hideV=G.m&&(G.m.phase==='talk'||G.m.phase==='vote');
  for(const s of net.conns){if((s.id<0&&!s.spec)||!s.conn.open)continue;
   const v=s.id>=0?P[s.id]:null;
-  s.conn.send({t:'s',time:G.time,done:G.done,total:G.total,lo:G.lights.out,lz:G.lights.zone,lc:G.lights.cd,mc:G.meetCd,co:G.camOff?1:0,cw:G.camWatch?1:0,kl:G.kills,kt:G.killTarget,al:G.alarm?{r:G.alarm.room,n:G.alarm.name,t:G.alarm.t,h:G.alarm.hold}:null,dl:G.locks.map(l=>l.r),
+  s.conn.send({t:'s',st:G.state,mi:G.meetId,minfo:G.state==='meeting'?G.meetInfo:'',ej:G.state==='eject'?G.ej:null,end:G.state==='end'?G.endData:null,time:G.time,done:G.done,total:G.total,lo:G.lights.out,lz:G.lights.zone,lc:G.lights.cd,mc:G.meetCd,co:G.camOff?1:0,cw:G.camWatch?1:0,kl:G.kills,kt:G.killTarget,al:G.alarm?{r:G.alarm.room,n:G.alarm.name,t:G.alarm.t,h:G.alarm.hold}:null,dl:G.locks.map(l=>l.r),
    p:P.map(p=>{const o={id:p.id,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,a:p.alive,g:p.ghost,f:p.face,m:p.moving,v:p.inVent,k:p.kcd,b:p.buttons,tp:p.tpSeq,sc:p.scanning?1:0,sh:p.shiftId,th:(v&&(p.id===s.id||(v.isThief&&p.shiftId<0)))?p.isThief:false};if(v&&p.id===s.id){o.tk=p.tasks.map(t=>[t.s,t.done?1:0]);o.ro=p.role;o.ab=p.abil;o.cc=p.cleanCd;o.st=Math.round(p.shiftT*10)/10;o.scd=Math.round(p.shiftCd*10)/10}return o}),
    b:bodies.map(b=>[b.id,b.x,b.y,b.ci,b.reported?1:0]),
    m:G.m?{ph:G.m.phase,t:G.m.t,v:hideV?Object.fromEntries(Object.keys(G.m.votes).map(k=>[k,-2])):G.m.votes,rd:G.m.ready||{},hn:G.m.hn||1,lg:G.m.log}:null});
@@ -1722,7 +1734,20 @@ function clientUpdate(dt){
  localMove(dt);
  for(const p of P){if(p.id===ME)continue;p.x+=(p.tx-p.x)*Math.min(1,dt*14);p.y+=(p.ty-p.y)*Math.min(1,dt*14)}
  genericTick(dt);
- net.posT-=dt;if(net.posT<=0){net.posT=.05;const p=me();if(!p.spec&&p.inVent<0&&net.conn&&net.conn.open)net.conn.send({t:'p',x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,f:p.face,m:p.moving})}
+ net.posT-=dt;if(net.posT<=0){net.posT=.075;const p=me();if(!p.spec&&p.inVent<0&&net.conn&&net.conn.open)net.conn.send({t:'p',x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,f:p.face,m:p.moving})}
+}
+function clientEnterMeet(id,info){
+ if(id&&id===G.meetId&&G.state==='meeting')return;
+ closeMini();stopEjectAnim();$('eject').classList.add('hidden');
+ G.state='meeting';G.meetId=id||((G.meetId||0)+1);G.ej=null;
+ G.m={phase:'talk',t:0,votes:{},ready:{},hn:1,log:[]};
+ P.forEach(p=>{p.scanning=false;p.watchingCams=false;p.shiftId=-1;p.shiftT=0});
+ $('hud').classList.add('hidden');openMeetingUI(info||'MEETING IN PROGRESS');
+}
+function clientEnterEject(id,msg,ci,dur){
+ if(id&&id===G.ejId)return;
+ G.ejId=id||((G.ejId||0)+1);G.state='eject';
+ showEject(msg,ci,dur);
 }
 function applySnap(s){
  if(!G)return;
@@ -1736,6 +1761,16 @@ function applySnap(s){
   if(q.ro!==undefined){p.role=q.ro;p.abil=q.ab;p.cleanCd=q.cc;if(q.st!==undefined){p.shiftT=q.st;p.shiftCd=q.scd}}
  });
  bodies=s.b.map(([id,x,y,ci,r])=>({id,x,y,ci,color:COLORS[ci],reported:!!r}));
+ // Self-healing state reconciliation: never get stuck on #meet or #eject if a packet was dropped!
+ if(s.st==='play'&&(G.state==='meeting'||G.state==='eject'||!$('meet').classList.contains('hidden')||!$('eject').classList.contains('hidden'))){
+  uiPlay();
+ }else if(s.st==='eject'&&s.ej&&s.ej.id!==G.ejId){
+  clientEnterEject(s.ej.id,s.ej.msg,s.ej.ci,s.ej.dur);
+ }else if(s.st==='meeting'&&s.mi&&s.mi!==G.meetId){
+  clientEnterMeet(s.mi,s.minfo);
+ }else if(s.st==='end'&&s.end&&G.state!=='end'){
+  showEnd(s.end.w,s.end.why,s.end.roles,s.end.sroles);
+ }
  if(s.m&&G.m&&G.state==='meeting'){G.m.phase=s.m.ph;G.m.t=s.m.t;G.m.votes=s.m.v;G.m.ready=s.m.rd||{};G.m.hn=s.m.hn||1;G.m.log=s.m.lg}
 }
 function onClientData(d){
@@ -1749,10 +1784,10 @@ function onClientData(d){
   case 's':applySnap(d);break;
   case 'al':showAlertLocal(d.x,d.i);break;
   case 'sfx':playSfx(d.k);break;
-  case 'meet':if(G){closeMini();G.state='meeting';G.m={phase:'talk',t:0,votes:{},ready:{},hn:1,log:[]};P.forEach(p=>{p.scanning=false;p.watchingCams=false;p.shiftId=-1;p.shiftT=0});$('hud').classList.add('hidden');openMeetingUI(d.info)}break;
-  case 'eject':showEject(d.msg,d.ci,d.dur);break;
+  case 'meet':if(G)clientEnterMeet(d.id,d.info);break;
+  case 'eject':if(G)clientEnterEject(d.id,d.msg,d.ci,d.dur);break;
   case 'play':if(G){bodies=[];uiPlay()}break;
-  case 'end':if(G)showEnd(d.w,d.why,d.roles,d.sroles);break;
+  case 'end':if(G&&G.state!=='end')showEnd(d.w,d.why,d.roles,d.sroles);break;
  }
 }
 function clientStart(d){
@@ -1768,11 +1803,11 @@ function clientSpec(d){
  nThieves=d.n;opts.map=d.map;opts.speed=d.o.speed;opts.vis=d.o.vis;loadMap(d.map);
  P=d.ci.map((ci,i)=>{const p=mkPlayer(i,ci,d.names[i],d.hats[i],d.fits[i],d.fcodes?d.fcodes[i]:'');p.isBot=false;return p});
  const sp=mkPlayer(P.length,opts.myCi,opts.myName||'SPECTATOR',opts.hat,opts.fit,typeof MY_FCODE!=='undefined'?MY_FCODE:'');
- sp.alive=false;sp.ghost=true;sp.spec=true;sp.isBot=false;sp.x=BUTTON.x;sp.y=BUTTON.y;
+ sp.alive=false;sp.ghost=true;sp.spec=true;sp.isBot=false;sp.x=BUTTON.x;sp.y=BUTTON.y;sp.tx=BUTTON.x;sp.ty=BUTTON.y;
  P.push(sp);ME=P.length-1;
  bodies=[];G=newG(d.total);camx=camy=0;G.killTarget=d.kt||6;
  $('lobby').classList.add('hidden');$('title').classList.add('hidden');$('end').classList.add('hidden');$('role').classList.add('hidden');
- if(d.st==='meeting'){G.state='meeting';G.m={phase:'talk',t:0,votes:{},ready:{},hn:1,log:[]};openMeetingUI(d.minfo||'MEETING IN PROGRESS')}
+ if(d.st==='meeting'){clientEnterMeet(d.mi||1,d.minfo||'MEETING IN PROGRESS')}
  else if(d.st==='end'){G.state='end';$('end').classList.remove('hidden');$('endbig').textContent='NEXT ROUND SOON';$('endbig').style.color='#7ee0ff';$('endsub').textContent='YOU ARE IN FOR THE NEXT MATCH!';$('again').disabled=true;$('again').textContent='WAITING FOR HOST...';$('endwait').textContent='STAY HERE - YOU WILL PLAY WHEN THE HOST STARTS!'}
  else{G.state='play';$('hud').classList.remove('hidden');lastTasksHTML='';showAlertLocal('SPECTATING LIVE MATCH - YOU WILL PLAY NEXT ROUND!',true)}
  if(typeof Friends!=='undefined')Friends.publish();
@@ -1979,7 +2014,7 @@ function onHostConn(c){
   if(slot.specSent||!slot.spec||!c.open||!G||!P.length)return;
   slot.specSent=true;
   const ci=P.map(p=>p.ci),names=P.map(p=>p.name),hats=P.map(p=>p.hat),fits=P.map(p=>p.fit),fcodes=P.map(p=>p.fc||'');
-  c.send({t:'spec',ci,names,hats,fits,fcodes,n:nThieves,kt:G.killTarget,map:opts.map,o:{speed:opts.speed,vis:opts.vis},total:G.total,st:G.state,minfo:$('minfo').textContent||''});
+  c.send({t:'spec',ci,names,hats,fits,fcodes,n:nThieves,kt:G.killTarget,map:opts.map,o:{speed:opts.speed,vis:opts.vis},total:G.total,st:G.state,mi:G.meetId,minfo:G.meetInfo||$('minfo').textContent||''});
   alertAll(((slot.pref&&slot.pref.name)||'A FRIEND').toUpperCase()+' JOINED AS SPECTATOR (PLAYS NEXT ROUND!)',true);
   net.snapT=0;hostSnap(1);
  };
