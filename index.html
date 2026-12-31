@@ -1906,7 +1906,7 @@ class MqttPeer{
    if(m._==='join'){
     if(!this.cons[cid]){
      const c=new RelayConn(d=>mq.pub(pfx+'h2c/'+cid,{d}),()=>{mq.pub(pfx+'h2c/'+cid,{_:'hostleft'});delete this.cons[cid];delete this.last[cid]});
-     this.cons[cid]=c;this.emit('connection',c);setTimeout(()=>{if(!this.destroyed&&this.cons[cid]===c){c.open=true;c.emit('open')}},0);
+     this.cons[cid]=c;c.open=true;this.emit('connection',c);c.emit('open');
     }
     mq.pub(pfx+'h2c/'+cid,{_:'ready'});
    }else if(m._==='ping'){mq.pub(pfx+'h2c/'+cid,{_:'pong'})}
@@ -1956,7 +1956,7 @@ class RelayPeer{
    if(role==='host'){
     if(m._==='ok'){this.open=true;this.emit('open',this.id)}
     else if(m._==='err'){this.emit('error',{type:m.e==='taken'?'unavailable-id':'network'})}
-    else if(m._==='join'){const c=new RelayConn(d=>ws.send(JSON.stringify({_:'to',cid:m.cid,d})),()=>ws.send(JSON.stringify({_:'kick',cid:m.cid})));this.cons[m.cid]=c;this.emit('connection',c);setTimeout(()=>{c.open=true;c.emit('open')},0)}
+    else if(m._==='join'){const c=new RelayConn(d=>ws.send(JSON.stringify({_:'to',cid:m.cid,d})),()=>ws.send(JSON.stringify({_:'kick',cid:m.cid})));this.cons[m.cid]=c;c.open=true;this.emit('connection',c);c.emit('open')}
     else if(m._==='msg'){const c=this.cons[m.cid];if(c)c.emit('data',m.d)}
     else if(m._==='leave'){const c=this.cons[m.cid];if(c){c.open=false;c.emit('close');delete this.cons[m.cid]}}
    }else{
@@ -1973,18 +1973,22 @@ net.relay=null;
 const isLocalHost=location.hostname==='localhost'||location.hostname==='127.0.0.1'||/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname);
 const relayReady=isLocalHost?new Promise(res=>{try{const ws=new WebSocket((location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws?probe=1');const t=setTimeout(()=>{net.relay=false;try{ws.close()}catch(e){}res()},1500);ws.onmessage=()=>{clearTimeout(t);net.relay=true;try{ws.close()}catch(e){}res()};ws.onerror=()=>{clearTimeout(t);net.relay=false;res()};ws.onclose=()=>{clearTimeout(t);if(net.relay===null){net.relay=false;res()}}}catch(e){net.relay=false;res()}}):(net.relay=false,Promise.resolve());
 function onHostConn(c){
- if(net.conns.length>=10){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),400)});return}
- const slot={conn:c,id:-1,spec:!!net.started};net.conns.push(slot);
- c.on('open',()=>{if(!net.started)bcLobby()});
+ if(net.conns.length>=10){const rej=()=>{c.send({t:'full'});setTimeout(()=>c.close(),400)};if(c.open)rej();else c.on('open',rej);return}
+ const slot={conn:c,id:-1,spec:!!net.started,specSent:false};net.conns.push(slot);
+ const sendSpec=()=>{
+  if(slot.specSent||!slot.spec||!c.open||!G||!P.length)return;
+  slot.specSent=true;
+  const ci=P.map(p=>p.ci),names=P.map(p=>p.name),hats=P.map(p=>p.hat),fits=P.map(p=>p.fit),fcodes=P.map(p=>p.fc||'');
+  c.send({t:'spec',ci,names,hats,fits,fcodes,n:nThieves,kt:G.killTarget,map:opts.map,o:{speed:opts.speed,vis:opts.vis},total:G.total,st:G.state,minfo:$('minfo').textContent||''});
+  alertAll(((slot.pref&&slot.pref.name)||'A FRIEND').toUpperCase()+' JOINED AS SPECTATOR (PLAYS NEXT ROUND!)',true);
+  net.snapT=0;hostSnap(1);
+ };
+ c.on('open',()=>{if(!net.started)bcLobby();else if(slot.pref)sendSpec()});
  c.on('data',d=>{
   if(d&&d.t==='hello'){
    slot.pref=cleanPref(d);
    if(!net.started){bcLobby();return}
-   if(slot.spec&&G&&P.length){
-    const ci=P.map(p=>p.ci),names=P.map(p=>p.name),hats=P.map(p=>p.hat),fits=P.map(p=>p.fit),fcodes=P.map(p=>p.fc||'');
-    c.send({t:'spec',ci,names,hats,fits,fcodes,n:nThieves,kt:G.killTarget,map:opts.map,o:{speed:opts.speed,vis:opts.vis},total:G.total,st:G.state,minfo:$('minfo').textContent||''});
-    alertAll((slot.pref.name||'A FRIEND').toUpperCase()+' JOINED AS SPECTATOR (PLAYS NEXT ROUND!)',true);
-   }
+   sendSpec();
    return;
   }
   if(slot.id>=0)hostHandle(slot.id,d);
