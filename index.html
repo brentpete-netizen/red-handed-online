@@ -238,7 +238,7 @@ body.touch #muteb{left:18px;bottom:150px;transform:none}
   </div>
   <div class="row"><input id="joincode" class="pi" maxlength="4" placeholder="CODE"><button class="pb" id="joinbtn">JOIN</button></div>
   <div id="msg"></div>
-  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 23 - 2026-12-30</div>
+  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 24 - 2026-12-31</div>
 </div>
 
 <div id="lobby" class="ov hidden">
@@ -1864,7 +1864,6 @@ function drawPlayer(o,viewerThief){
  const fr=app.spr[walk?1:0][o.face];
  const bob=o.ghost?Math.round(Math.sin(G.time*3+o.id)*2)-2:(walk?-1:0);
  const sc=o.scanning&&o.alive&&!o.ghost;
- if(o.ghost){const ga=.16+.06*Math.sin(G.time*4);ctx.fillStyle='rgba(150,220,255,'+ga+')';ctx.fillRect(sx-8,sy-15+bob,16,18)}
  if(sc){ctx.fillStyle='rgba(76,255,138,.22)';ctx.fillRect(sx-8,sy-15+bob,16,19);ctx.fillStyle='rgba(76,255,138,.65)';ctx.fillRect(sx-7,sy+2,14,2)}
  ctx.fillStyle='rgba(0,0,0,.3)';if(!o.ghost)ctx.fillRect(sx-5,sy+2,10,3);
  if(o.ghost)ctx.globalAlpha=.55;
