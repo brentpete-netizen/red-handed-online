@@ -238,12 +238,13 @@ body.touch #muteb{left:18px;bottom:150px;transform:none}
   </div>
   <div class="row"><input id="joincode" class="pi" maxlength="4" placeholder="CODE"><button class="pb" id="joinbtn">JOIN</button></div>
   <div id="msg"></div>
-  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 25 - 2026-12-31</div>
+  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 26 - 2026-12-31</div>
 </div>
 
 <div id="lobby" class="ov hidden">
   <div id="tag">ROOM CODE - SHARE IT WITH FRIENDS</div>
   <div id="code">----</div>
+  <div class="row"><button class="pb" id="copylink" style="font-size:8px;padding:6px 10px">COPY INVITE LINK</button></div>
   <div id="plist" class="px"></div>
   <div id="tag">EMPTY SEATS ARE FILLED WITH AI</div>
   <div class="row"><button class="pb grn" id="startbtn">START GAME</button><button class="pb red" id="leavebtn">LEAVE</button></div>
@@ -344,7 +345,7 @@ const MAPDEFS=[
   {t:'desk',x:37,y:6,w:3,h:1},{t:'bed',x:22,y:33,w:2,h:1},{t:'bed',x:26,y:33,w:2,h:1},{t:'block',x:52,y:32,w:4,h:1,c:'#5a3a6a',top:'#8a60a0'},{t:'block',x:66,y:23,w:4,h:1,c:'#4a2e1a',top:'#7a5030'}],
  stations:[[6,5,'wires'],[17,11,'swipe'],[60,5,'code'],[71,11,'seq'],[6,39,'calib'],[15,45,'sync'],[61,39,'nums'],[71,45,'wires'],[30,41,'swipe'],[43,45,'nums'],[34,5,'sync'],[43,9,'code'],[34,29,'seq'],[43,29,'calib'],[6,21,'wires'],[51,30,'swipe'],[70,21,'code'],[25,30,'scan'],[22,29,'vitals'],[15,39,'lights'],[12,39,'cams']],
  cams:[[38,24],[11,8],[65,8],[37,42]],
- vents:[[5,12],[34,10],[72,5],[57,34],[71,28],[61,46],[29,46],[5,46]],
+ vents:[[5,12],[18,4],[34,10],[72,5],[60,12],[71,28],[57,34],[61,46],[44,40],[29,46],[5,46],[28,34],[15,28],[33,20]],
  spawn:[[35,21],[37,21],[40,21],[42,21],[35,28],[42,28],[34,24],[43,24],[37,28],[40,28],[34,22]]},
 
 {name:'Casino',blurb:'Glitz, felt and slot machines',wall:{face:'#5a2030',top:'#a04058',mortar:'#401828',shadow:'#2a1018',dark:'#12060a'},corrFl:['#6a5a4a','#645444'],button:[38,24],
@@ -371,7 +372,7 @@ const MAPDEFS=[
   {t:'block',x:9,y:6,w:2,h:1,c:'#8a6a2a',top:'#caa040'},{t:'crate',x:67,y:6,w:2,h:1},{t:'block',x:9,y:45,w:2,h:1,c:'#6a4a2a',top:'#9a7a4a'},{t:'block',x:66,y:45,w:3,h:1,c:'#8a6a2a',top:'#caa040'},{t:'block',x:23,y:6,w:3,h:1,c:'#5a2a4a',top:'#8a4a7a'}],
  stations:[[6,17,'wires'],[15,23,'swipe'],[62,17,'calib'],[71,23,'nums'],[6,31,'code'],[15,37,'sync'],[62,31,'seq'],[71,37,'code'],[29,30,'calib'],[14,5,'wires'],[63,5,'nums'],[6,46,'swipe'],[34,45,'seq'],[43,45,'sync'],[71,44,'wires'],[21,5,'calib'],[36,6,'scan'],[42,6,'vitals'],[71,31,'lights'],[68,31,'cams']],
  cams:[[38,24],[11,20],[67,20],[11,34]],
- vents:[[6,5],[27,5],[72,5],[72,22],[72,47],[6,47],[6,22],[44,46]],
+ vents:[[6,5],[27,5],[33,9],[72,5],[72,22],[62,37],[72,47],[44,46],[6,47],[6,37],[6,22],[16,16],[30,24],[48,31]],
  spawn:[[35,21],[37,21],[40,21],[42,21],[35,28],[37,28],[40,28],[42,28],[33,24],[44,24],[38,29]]},
 
 {name:'Haunted Manor',blurb:'Long halls and creepy rooms',wall:{face:'#3a3248',top:'#625a7a',mortar:'#2a2438',shadow:'#1c182a',dark:'#0a0810'},corrFl:['#4a4250','#443c4a'],button:[38,24],
@@ -394,7 +395,7 @@ const MAPDEFS=[
   {t:'block',x:7,y:42,w:6,h:1,c:'#bcbcbc',top:'#eeeeee'},{t:'bed',x:22,y:44,w:2,h:1},{t:'bed',x:27,y:44,w:2,h:1},{t:'crate',x:38,y:42,w:2,h:2},{t:'block',x:50,y:41,w:5,h:2,c:'#6a3a1a',top:'#9a5a2a'},{t:'block',x:66,y:42,w:2,h:3,c:'#2a2a34',top:'#4a4a58'}],
  stations:[[6,6,'wires'],[14,13,'sync'],[22,6,'calib'],[28,13,'swipe'],[36,6,'nums'],[41,13,'wires'],[49,6,'code'],[55,13,'nums'],[63,6,'seq'],[71,13,'code'],[6,38,'calib'],[14,45,'wires'],[36,45,'swipe'],[49,45,'swipe'],[55,38,'seq'],[63,38,'nums'],[71,45,'sync'],[9,25,'calib'],[68,25,'wires'],[23,39,'scan'],[28,39,'vitals'],[14,38,'lights'],[28,6,'cams']],
  cams:[[19,25],[57,25],[10,9],[52,41]],
- vents:[[5,13],[35,13],[72,13],[72,46],[35,46],[5,46],[22,13],[56,46]],
+ vents:[[5,13],[22,13],[35,13],[56,5],[72,13],[70,27],[72,46],[56,46],[35,46],[21,46],[5,46],[8,23],[22,23],[54,27]],
  spawn:[[35,23],[37,23],[40,23],[42,23],[35,27],[37,27],[40,27],[42,27],[33,25],[44,25],[38,27]]},
 
 {name:'Arctic Lab',blurb:'Frozen research base',wall:{face:'#5a7a9a',top:'#a0c0e0',mortar:'#486680',shadow:'#34506a',dark:'#0a1420'},corrFl:['#8090a0','#7a8a9a'],button:[38,24],
@@ -419,7 +420,7 @@ const MAPDEFS=[
   {t:'bed',x:33,y:41,w:2,h:1},{t:'bed',x:42,y:41,w:2,h:1},{t:'block',x:34,y:20,w:2,h:1,c:'#4a6a8a',top:'#7a9aba'},{t:'block',x:42,y:20,w:2,h:1,c:'#4a6a8a',top:'#7a9aba'},{t:'crate',x:24,y:16,w:2,h:1},{t:'block',x:51,y:16,w:2,h:1,c:'#4a6a8a',top:'#80b0d8'},{t:'block',x:24,y:34,w:2,h:1,c:'#70b0d0',top:'#b0e8ff'}],
  stations:[[6,5,'wires'],[15,11,'sync'],[32,5,'calib'],[45,10,'nums'],[62,5,'code'],[71,11,'seq'],[8,21,'swipe'],[16,29,'code'],[61,21,'calib'],[69,29,'wires'],[35,29,'seq'],[6,40,'nums'],[15,46,'swipe'],[62,40,'sync'],[71,46,'calib'],[27,16,'wires'],[53,18,'swipe'],[27,36,'code'],[37,44,'scan'],[42,44,'vitals'],[71,40,'lights'],[70,5,'cams']],
  cams:[[38,24],[12,25],[65,25],[39,7]],
- vents:[[5,11],[46,4],[72,4],[23,19],[54,19],[23,36],[61,46],[5,46]],
+ vents:[[5,11],[46,4],[72,4],[54,19],[70,20],[60,30],[61,46],[45,46],[23,36],[5,46],[7,30],[17,20],[23,19],[43,30]],
  spawn:[[35,22],[37,22],[40,22],[42,22],[35,28],[37,28],[40,28],[42,28],[35,25],[42,25],[39,28]]},
 ];
 
@@ -1740,16 +1741,130 @@ function myPref(){return{name:String(opts.myName||'').replace(/[^A-Za-z0-9 ]/g,'
 function showLobby(){$('title').classList.add('hidden');$('lobby').classList.remove('hidden');$('code').textContent=net.code;
  $('startbtn').style.display=net.role==='host'?'':'none';$('lmsg').textContent=net.role==='host'?'WAITING FOR FRIENDS... YOU CAN START ANYTIME':'WAITING FOR THE HOST TO START...';
  renderLobby(net.role==='host'?1+net.conns.length:1,opts.map,net.role==='host'?[myPref()].concat(net.conns.map(x=>x.pref||{})):undefined)}
-function backToTitle(){location.reload()}
+function closeNet(){try{net.peer&&net.peer.destroy()}catch(e){}try{net.peer2&&net.peer2.destroy()}catch(e){}net.peer=null;net.peer2=null}
+function backToTitle(){closeNet();location.href=location.origin+location.pathname}
 $('leavebtn').onclick=backToTitle;
-const PEEROPTS={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
-/* ---- WebSocket relay (used automatically when the page is served by serve.py) ---- */
+$('copylink').onclick=()=>{
+ const u=location.origin+location.pathname+'?room='+encodeURIComponent(net.code||'');
+ const btn=$('copylink');
+ const done=()=>{btn.textContent='LINK COPIED!';setTimeout(()=>btn.textContent='COPY INVITE LINK',1800)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(done).catch(()=>{prompt('Copy this invite link:',u)});
+ else prompt('Copy this invite link:',u);
+};
+addEventListener('beforeunload',()=>closeNet());
+const PEEROPTS={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}]}};
+const MQTT_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const _te=new TextEncoder(),_td=new TextDecoder();
+function mqttEncLen(n){const o=[];do{let b=n&127;n>>=7;if(n>0)b|=128;o.push(b)}while(n>0);return o}
+function mqttPkt(type,body){const rl=mqttEncLen(body.length),out=new Uint8Array(1+rl.length+body.length);out[0]=type;out.set(rl,1);out.set(body,1+rl.length);return out}
+function mqttStr(s){const b=_te.encode(s),o=new Uint8Array(2+b.length);o[0]=b.length>>8;o[1]=b.length&255;o.set(b,2);return o}
+function mqttConnectPkt(cid){
+ const c=mqttStr(cid),body=new Uint8Array(10+c.length);
+ body.set([0,4,77,81,84,84,4,2,0,30],0);body.set(c,10);return mqttPkt(0x10,body);
+}
+function mqttSubPkt(pid,topic){
+ const t=mqttStr(topic),body=new Uint8Array(2+t.length+1);
+ body[0]=pid>>8;body[1]=pid&255;body.set(t,2);body[2+t.length]=0;return mqttPkt(0x82,body);
+}
+function mqttPubPkt(topic,obj){
+ const t=mqttStr(topic),p=_te.encode(JSON.stringify(obj)),body=new Uint8Array(t.length+p.length);
+ body.set(t,0);body.set(p,t.length);return mqttPkt(0x30,body);
+}
+/* ---- WebSocket relay (local serve.py) & WSS MQTT cloud relay (GitHub Pages / web) ---- */
 class RelayConn{
  constructor(sendFn,closeFn){this.h={};this.open=false;this._s=sendFn;this._c=closeFn}
  on(e,f){this.h[e]=f}
  emit(e,a){if(this.h[e])this.h[e](a)}
  send(m){if(this.open)this._s(m)}
  close(){try{this._c()}catch(e){}}
+}
+class MqttClient{
+ constructor(url){
+  this.url=url;this.ws=null;this.buf=new Uint8Array(0);this.pid=1;this.open=false;this.closed=false;this.ka=null;
+  this.onopen=null;this.onsub=null;this.onmessage=null;this.onerror=null;this.onclose=null;
+  const cid='rhd_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+  try{
+   const ws=this.ws=new WebSocket(url,'mqtt');ws.binaryType='arraybuffer';
+   ws.onopen=()=>{if(this.closed)return;ws.send(mqttConnectPkt(cid))};
+   ws.onmessage=ev=>{if(this.closed)return;this._feed(new Uint8Array(ev.data))};
+   ws.onerror=()=>{if(!this.closed&&this.onerror)this.onerror()};
+   ws.onclose=()=>{clearInterval(this.ka);this.open=false;if(!this.closed&&this.onclose)this.onclose()};
+  }catch(e){setTimeout(()=>{if(this.onerror)this.onerror()},0)}
+ }
+ _feed(ch){
+  const nb=new Uint8Array(this.buf.length+ch.length);nb.set(this.buf);nb.set(ch,this.buf.length);this.buf=nb;
+  while(this.buf.length>=2){
+   let mult=1,len=0,i=1,b;
+   do{if(i>=this.buf.length){len=-1;break}b=this.buf[i++];len+=(b&127)*mult;mult*=128}while((b&128)!==0&&i<5);
+   if(len<0||this.buf.length<i+len)break;
+   const hdr=this.buf[0],pay=this.buf.subarray(i,i+len);this.buf=this.buf.subarray(i+len);
+   const tp=hdr&0xF0;
+   if(tp===0x20){
+    if(pay[1]===0){this.open=true;this.ka=setInterval(()=>{if(this.ws&&this.ws.readyState===1)this.ws.send(new Uint8Array([0xC0,0x00]))},15000);if(this.onopen)this.onopen()}
+    else if(this.onerror)this.onerror();
+   }else if(tp===0x90){if(this.onsub)this.onsub()}
+   else if(tp===0x30){
+    const tl=(pay[0]<<8)|pay[1],topic=_td.decode(pay.subarray(2,2+tl));
+    let off=2+tl;if((hdr&6)!==0)off+=2;
+    try{const msg=JSON.parse(_td.decode(pay.subarray(off)));if(this.onmessage)this.onmessage(topic,msg)}catch(e){}
+   }
+  }
+ }
+ sub(topic){if(this.ws&&this.ws.readyState===1)this.ws.send(mqttSubPkt(this.pid++,topic))}
+ pub(topic,obj){if(this.ws&&this.ws.readyState===1)this.ws.send(mqttPubPkt(topic,obj))}
+ close(){this.closed=true;clearInterval(this.ka);try{if(this.ws&&this.ws.readyState===1)this.ws.send(new Uint8Array([0xE0,0x00]))}catch(e){}try{this.ws&&this.ws.close()}catch(e){}}
+}
+class MqttPeer{
+ constructor(url,code){
+  this.h={};this.url=url;this.host=!!code;this.code=code||'';this.cons={};this.last={};this.destroyed=false;this.open=false;this.mq=null;this.hb=null;
+  if(this.host)this._startHost();else setTimeout(()=>{this.open=true;this.emit('open','mqtt')},0);
+ }
+ on(e,f){this.h[e]=f}
+ emit(e,a){if(this.h[e])this.h[e](a)}
+ _pfx(code){return 'rhd26/brentpete/'+code+'/'}
+ _startHost(){
+  const pfx=this._pfx(this.code),mq=this.mq=new MqttClient(this.url);
+  let opened=false;
+  mq.onopen=()=>mq.sub(pfx+'c2h');
+  mq.onsub=()=>{if(opened||this.destroyed)return;opened=true;this.open=true;this.emit('open',this.code);
+   this.hb=setInterval(()=>{const now=Date.now();for(const cid in this.cons){if(now-(this.last[cid]||now)>24000){const c=this.cons[cid];delete this.cons[cid];delete this.last[cid];if(c.open){c.open=false;c.emit('close')}}else mq.pub(pfx+'h2c/'+cid,{_:'ping'})}},5000)};
+  mq.onmessage=(topic,m)=>{
+   if(!m||!m.f||this.destroyed)return;const cid=m.f;this.last[cid]=Date.now();
+   if(m._==='join'){
+    if(!this.cons[cid]){
+     const c=new RelayConn(d=>mq.pub(pfx+'h2c/'+cid,{d}),()=>{mq.pub(pfx+'h2c/'+cid,{_:'hostleft'});delete this.cons[cid];delete this.last[cid]});
+     this.cons[cid]=c;this.emit('connection',c);setTimeout(()=>{if(!this.destroyed&&this.cons[cid]===c){c.open=true;c.emit('open')}},0);
+    }
+    mq.pub(pfx+'h2c/'+cid,{_:'ready'});
+   }else if(m._==='ping'){mq.pub(pfx+'h2c/'+cid,{_:'pong'})}
+   else if(m._==='leave'){const c=this.cons[cid];if(c){delete this.cons[cid];delete this.last[cid];if(c.open){c.open=false;c.emit('close')}}}
+   else if(m.d!==undefined){const c=this.cons[cid];if(c)c.emit('data',m.d)}
+  };
+  mq.onerror=()=>{if(!opened&&!this.destroyed)this.emit('error',{type:'network'})};
+  mq.onclose=()=>{clearInterval(this.hb);if(!opened&&!this.destroyed)this.emit('error',{type:'network'})};
+ }
+ connect(code){
+  const pfx=this._pfx(code),cid='c'+Math.random().toString(36).slice(2,10);
+  const mq=this.mq=new MqttClient(this.url);
+  let joinT=null,hbT=null,lastH=Date.now(),closed=false;
+  const conn=new RelayConn(d=>mq.pub(pfx+'c2h',{f:cid,d}),()=>{if(closed)return;closed=true;clearInterval(joinT);clearInterval(hbT);mq.pub(pfx+'c2h',{f:cid,_:'leave'});mq.close()});
+  mq.onopen=()=>mq.sub(pfx+'h2c/'+cid);
+  mq.onsub=()=>{if(closed)return;const sendJoin=()=>mq.pub(pfx+'c2h',{f:cid,_:'join'});sendJoin();joinT=setInterval(()=>{if(!conn.open&&!closed)sendJoin();else clearInterval(joinT)},1200)};
+  mq.onmessage=(topic,m)=>{
+   if(!m||closed)return;lastH=Date.now();
+   if(m._==='ready'){if(!conn.open){clearInterval(joinT);conn.open=true;conn.emit('open');hbT=setInterval(()=>{if(closed)return;if(Date.now()-lastH>26000){conn.open=false;closed=true;clearInterval(hbT);mq.close();conn.emit('close')}else mq.pub(pfx+'c2h',{f:cid,_:'ping'})},4000)}}
+   else if(m._==='hostleft'){if(conn.open){conn.open=false;closed=true;clearInterval(hbT);mq.close();conn.emit('close')}}
+   else if(m.d!==undefined){if(conn.open)conn.emit('data',m.d)}
+  };
+  mq.onerror=()=>{if(!conn.open&&!closed)conn.emit('error',{type:'network'})};
+  mq.onclose=()=>{clearInterval(joinT);clearInterval(hbT);if(conn.open&&!closed){conn.open=false;closed=true;conn.emit('close')}};
+  return conn;
+ }
+ destroy(){
+  this.destroyed=true;clearInterval(this.hb);
+  if(this.host&&this.mq){const pfx=this._pfx(this.code);for(const cid in this.cons)this.mq.pub(pfx+'h2c/'+cid,{_:'hostleft'})}
+  try{this.mq&&this.mq.close()}catch(e){}
+ }
 }
 class RelayPeer{
  constructor(id){
@@ -1782,21 +1897,49 @@ class RelayPeer{
  destroy(){this.destroyed=true;try{this.ws&&this.ws.close()}catch(e){}}
 }
 net.relay=null;
-const relayReady=new Promise(res=>{try{const ws=new WebSocket((location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws?probe=1');const t=setTimeout(()=>{net.relay=false;try{ws.close()}catch(e){}res()},3000);ws.onmessage=()=>{clearTimeout(t);net.relay=true;try{ws.close()}catch(e){}res()};ws.onerror=()=>{clearTimeout(t);net.relay=false;res()}}catch(e){net.relay=false;res()}});
-function needPeer(){if(!net.relay&&typeof Peer==='undefined'){$('msg').textContent='ONLINE NEEDS INTERNET (PEERJS FAILED TO LOAD)';return false}return true}
+const isLocalHost=location.hostname==='localhost'||location.hostname==='127.0.0.1'||/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname);
+const relayReady=isLocalHost?new Promise(res=>{try{const ws=new WebSocket((location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws?probe=1');const t=setTimeout(()=>{net.relay=false;try{ws.close()}catch(e){}res()},1500);ws.onmessage=()=>{clearTimeout(t);net.relay=true;try{ws.close()}catch(e){}res()};ws.onerror=()=>{clearTimeout(t);net.relay=false;res()};ws.onclose=()=>{clearTimeout(t);if(net.relay===null){net.relay=false;res()}}}catch(e){net.relay=false;res()}}):(net.relay=false,Promise.resolve());
+function onHostConn(c){
+ if(net.started||net.conns.length>=10){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),400)});return}
+ const slot={conn:c,id:-1};net.conns.push(slot);
+ c.on('open',()=>{bcLobby()});
+ c.on('data',d=>{if(d&&d.t==='hello'&&!net.started){slot.pref=cleanPref(d);bcLobby();return}if(slot.id>=0)hostHandle(slot.id,d)});
+ c.on('close',()=>onClientLeave(slot));c.on('error',()=>onClientLeave(slot));
+}
 function hostOnline(tries=0){
- if(!needPeer())return;
- net.role='host';const code=randCode();
- const peer=net.peer=net.relay?new RelayPeer('rhd-'+code):new Peer('rhd-'+code,PEEROPTS);
- peer.on('open',()=>{net.code=code;showLobby()});
- peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<5){peer.destroy();hostOnline(tries+1)}else{$('msg').textContent='COULD NOT OPEN ROOM: '+e.type;net.role='solo'}});
- peer.on('connection',c=>{
-  if(net.started||net.conns.length>=10){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),400)});return}
-  const slot={conn:c,id:-1};net.conns.push(slot);
-  c.on('open',()=>{bcLobby()});
-  c.on('data',d=>{if(d&&d.t==='hello'&&!net.started){slot.pref=cleanPref(d);bcLobby();return}if(slot.id>=0)hostHandle(slot.id,d)});
-  c.on('close',()=>onClientLeave(slot));c.on('error',()=>onClientLeave(slot));
- });
+ closeNet();net.conns=[];net.started=false;net.role='host';
+ const code=randCode();
+ $('msg').textContent='OPENING ROOM...';
+ if(net.relay){
+  const peer=net.peer=new RelayPeer('rhd-'+code);
+  peer.on('open',()=>{$('msg').textContent='';net.code=code;showLobby()});
+  peer.on('error',e=>{if(e.type==='unavailable-id'&&tries<5){peer.destroy();hostOnline(tries+1)}else{$('msg').textContent='COULD NOT OPEN ROOM: '+e.type;net.role='solo'}});
+  peer.on('connection',onHostConn);
+  return;
+ }
+ let opened=false;
+ const openOk=()=>{if(opened)return;opened=true;$('msg').textContent='';net.code=code;showLobby()};
+ const tryBroker=bi=>{
+  if(opened||net.role!=='host')return;
+  if(bi>=MQTT_BROKERS.length){
+   if(typeof Peer!=='undefined'){
+    const p=net.peer=new Peer('rhd26-'+code,PEEROPTS);
+    p.on('open',openOk);p.on('connection',onHostConn);
+    p.on('error',e=>{if(!opened){if(e.type==='unavailable-id'&&tries<5){hostOnline(tries+1)}else{$('msg').textContent='COULD NOT OPEN ROOM. CHECK INTERNET CONNECTION.';net.role='solo'}}});
+   }else{$('msg').textContent='COULD NOT OPEN ROOM. CHECK INTERNET CONNECTION.';net.role='solo'}
+   return;
+  }
+  const mp=net.peer=new MqttPeer(MQTT_BROKERS[bi],code);
+  const to=setTimeout(()=>{if(!opened){mp.destroy();tryBroker(bi+1)}},4500);
+  mp.on('open',()=>{clearTimeout(to);openOk()});
+  mp.on('error',()=>{clearTimeout(to);if(!opened){mp.destroy();tryBroker(bi+1)}});
+  mp.on('connection',onHostConn);
+ };
+ tryBroker(0);
+ // Also silently listen on PeerJS (port 443) for the same 4-letter code as a firewall fallback
+ if(typeof Peer!=='undefined'){
+  try{const p2=net.peer2=new Peer('rhd26-'+code,PEEROPTS);p2.on('connection',onHostConn);p2.on('error',()=>{})}catch(e){}
+ }
 }
 function bcLobby(){const n=1+net.conns.length;const list=[myPref()].concat(net.conns.map(x=>x.pref||{}));net.conns.forEach(s=>s.conn.open&&s.conn.send({t:'lobby',n,map:opts.map,list}));renderLobby(n,opts.map,list)}
 function onClientLeave(slot){
@@ -1806,24 +1949,58 @@ function onClientLeave(slot){
  slot.id=-1;
 }
 function joinOnline(){
- if(!needPeer())return;
- const code=$('joincode').value.trim().toUpperCase();if(code.length!==4){$('msg').textContent='ENTER THE 4-LETTER ROOM CODE';return}
- $('msg').textContent='CONNECTING...';net.role='client';net.code=code;
- const peer=net.peer=net.relay?new RelayPeer():new Peer(undefined,PEEROPTS);
- const fail=t=>{$('msg').textContent=t;net.role='solo'};
- peer.on('error',e=>fail(e.type==='peer-unavailable'?'ROOM NOT FOUND':'CONNECTION ERROR: '+e.type));
- peer.on('open',()=>{
-  const c=net.conn=peer.connect('rhd-'+code,{reliable:true,serialization:'json'});
-  $('msg').textContent='CONTACTING THE HOST...';
-  const to=setTimeout(()=>{if(!c.open)fail('COULD NOT CONNECT. CHECK THE CODE, MAKE SURE THE HOST IS IN THE LOBBY, THEN TRY AGAIN.')},25000);
-  c.on('open',()=>{clearTimeout(to);$('msg').textContent='';c.send(Object.assign({t:'hello'},myPref()));showLobby()});
+ const code=$('joincode').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
+ $('joincode').value=code;
+ if(code.length!==4){$('msg').textContent='ENTER THE 4-LETTER ROOM CODE';return}
+ closeNet();
+ $('msg').textContent='CONNECTING TO ROOM '+code+'...';net.role='client';net.code=code;
+ const fail=t=>{closeNet();$('msg').textContent=t;net.role='solo'};
+ const onConnected=(c,keepPeer)=>{
+  $('msg').textContent='';net.conn=c;net.peer=keepPeer;
   c.on('data',onClientData);
-  c.on('close',()=>{if(!G||G.state!=='end'){alert('Disconnected from host');location.reload()}else{$('again').disabled=true;$('again').textContent='ROOM CLOSED';$('endwait').textContent='THE HOST LEFT THE ROOM'}});
- });
+  c.on('close',()=>{if(!G||G.state!=='end'){alert('Disconnected from host');backToTitle()}else{$('again').disabled=true;$('again').textContent='ROOM CLOSED';$('endwait').textContent='THE HOST LEFT THE ROOM'}});
+  showLobby();
+  c.send(Object.assign({t:'hello'},myPref()));
+ };
+ if(net.relay){
+  const peer=net.peer=new RelayPeer();
+  peer.on('error',e=>fail(e.type==='peer-unavailable'?'ROOM NOT FOUND':'CONNECTION ERROR: '+e.type));
+  peer.on('open',()=>{
+   const c=peer.connect('rhd-'+code);
+   const to=setTimeout(()=>{if(!c.open)fail('ROOM NOT FOUND. CHECK THE CODE AND TRY AGAIN.')},10000);
+   c.on('open',()=>{clearTimeout(to);onConnected(c,peer)});
+  });
+  return;
+ }
+ // Race WSS MQTT brokers + PeerJS fallback; first open connection wins!
+ let won=false;
+ const pending=[],timers=[];
+ const cleanupExcept=keep=>{timers.forEach(clearTimeout);pending.forEach(x=>{if(x!==keep){try{x.c&&x.c.close()}catch(e){}try{x.p&&x.p.destroy()}catch(e){}}})};
+ const win=(entry)=>{if(won)return;won=true;cleanupExcept(entry);onConnected(entry.c,entry.p)};
+ const startMqtt=url=>{
+  if(won)return;
+  const p=new MqttPeer(url),c=p.connect(code),entry={p,c};pending.push(entry);
+  c.on('open',()=>win(entry));
+ };
+ const startPeerJs=()=>{
+  if(won||typeof Peer==='undefined')return;
+  try{
+   const p=new Peer(undefined,PEEROPTS),entry={p,c:null};pending.push(entry);
+   p.on('open',()=>{if(won)return;const c=entry.c=p.connect('rhd26-'+code,{reliable:true,serialization:'json'});c.on('open',()=>win(entry));c.on('error',()=>{})});
+   p.on('error',()=>{});
+  }catch(e){}
+ };
+ startMqtt(MQTT_BROKERS[0]);
+ timers.push(setTimeout(()=>startMqtt(MQTT_BROKERS[1]),1500));
+ timers.push(setTimeout(()=>startPeerJs(),2200));
+ timers.push(setTimeout(()=>{if(!won){won=true;cleanupExcept(null);fail('ROOM NOT FOUND. CHECK THE 4-LETTER CODE AND MAKE SURE THE HOST IS IN THE LOBBY.')}},12000));
 }
 $('hostbtn').onclick=()=>relayReady.then(()=>hostOnline());
 $('joinbtn').onclick=()=>relayReady.then(joinOnline);
+$('joincode').addEventListener('input',()=>{$('joincode').value=$('joincode').value.toUpperCase().replace(/[^A-Z]/g,'')});
+$('joincode').addEventListener('keydown',e=>{if(e.key==='Enter')relayReady.then(joinOnline)});
 $('startbtn').onclick=()=>{net.started=true;startGame()};
+try{const rm=new URLSearchParams(location.search).get('room');if(rm){$('joincode').value=rm.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)}}catch(e){}
 
 /* ======================= HUD ======================= */
 
