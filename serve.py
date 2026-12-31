@@ -107,7 +107,8 @@ def client(ws, code):
             if not (isinstance(m, dict) and m.get("_") == "ping"):
                 room["host"].send({"_": "msg", "cid": cid, "d": m})
     finally:
-        room["clients"].pop(cid, None)
+        with lock:
+            room["clients"].pop(cid, None)
         room["host"].send({"_": "leave", "cid": cid})
 
 
