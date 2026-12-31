@@ -238,7 +238,7 @@ body.touch #muteb{left:18px;bottom:150px;transform:none}
   </div>
   <div class="row"><input id="joincode" class="pi" maxlength="4" placeholder="CODE"><button class="pb" id="joinbtn">JOIN</button></div>
   <div id="msg"></div>
-  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 24 - 2026-12-31</div>
+  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 25 - 2026-12-31</div>
 </div>
 
 <div id="lobby" class="ov hidden">
@@ -255,7 +255,7 @@ body.touch #muteb{left:18px;bottom:150px;transform:none}
 <div id="meet" class="ov hidden">
   <div id="mhead" class="px"><span id="mtitle">DISCUSS</span><span id="minfo"></span><span id="mtimer"></span></div>
   <div id="mbody"><div id="mcards"></div><div id="mchat" class="px"></div></div>
-  <div id="mfoot"><input id="chatin" class="pi" maxlength="80" placeholder="TYPE A MESSAGE..." autocomplete="off"><button class="pb" id="chatsend">SEND</button><span id="mnote"></span><button class="pb" id="mskip">SKIP VOTE</button></div>
+  <div id="mfoot"><input id="chatin" class="pi" maxlength="80" placeholder="TYPE A MESSAGE..." autocomplete="off"><button class="pb" id="chatsend">SEND</button><span id="mnote"></span><button class="pb grn" id="mready">READY TO VOTE</button><button class="pb" id="mskip">SKIP VOTE</button></div>
 </div>
 <div id="eject" class="ov hidden"><canvas id="ejc" width="384" height="216"></canvas><div id="ejtxt"></div></div>
 <div id="end" class="ov hidden"><div id="endbig"></div><div id="endsub"></div><div id="roster"></div><div id="endwait" style="font-size:8px;color:#c9b8ff;min-height:12px"></div><div class="row"><button class="pb grn" id="again">PLAY AGAIN</button><button class="pb red" id="leaveEnd">LEAVE ROOM</button></div></div>
@@ -666,6 +666,7 @@ function hostHandle(id,m){
  const p=P[id];if(!p||p.isBot||!G)return;
  if(m.t==='p'){if(G.state==='play'&&p.inVent<0&&!G.scanLock){p.x=m.x;p.y=m.y;p.face=m.f;p.moving=m.m}return}
  if(m.t==='vote'){castVote(id,m.x);return}
+ if(m.t==='ready'){doReady(id);return}
  if(m.t==='sus'){doSus(id,m.x);return}
  if(m.t==='say'){doSay(id,m.x);return}
  if(G.state!=='play')return;
@@ -1125,13 +1126,13 @@ function openMini(kind,title,onDone){
 function closeMini(){if(!G||!G.mini)return;clearInterval(G.mini.timer);if(G.mini.cleanup)G.mini.cleanup();G.mini=null;$('mini').classList.add('hidden')}
 
 /* ======================= meeting ======================= */
-const PHASE_TALK=15,PHASE_VOTE=22;
+const PHASE_TALK=60,PHASE_VOTE=30;
 let chatN=0,cardSig='',lastTitle='';
 function startMeeting(info){
  closeMini();G.state='meeting';G.btnAnim=null;$('hud').classList.add('hidden');G.meetId++;
  P.forEach(p=>{p.scanning=false;p.watchingCams=false;p.shiftId=-1;p.shiftT=0});
  const solo=isSolo();
- const m=G.m={by:info.by,body:info.body,t:0,phase:'talk',votes:{},log:[],events:[],ei:0,voteAt:{},revealT:0,accused:{},room:info.body?roomNameAt(info.body.x,info.body.y):null,victim:info.body?P[info.body.id]:null};
+ const m=G.m={by:info.by,body:info.body,t:0,phase:'talk',votes:{},ready:{},hn:P.filter(p=>!p.isBot&&p.alive).length,log:[],events:[],ei:0,voteAt:{},revealT:0,accused:{},room:info.body?roomNameAt(info.body.x,info.body.y):null,victim:info.body?P[info.body.id]:null};
  if(info.body)for(const b of P){if(!b.isBot||!b.alive||b.isThief)continue;for(const id in b.seen){const s=b.seen[id];if(+id!==b.id&&!b.cleared[id]&&s.room===m.room&&G.time-s.t<(solo?14:25)&&(!solo||Math.random()<.5))b.susp[id]=(b.susp[id]||0)+(solo?.6:1)}}
  P.forEach(p=>{if(!p.isBot&&p.alive){p.moving=false}});
  const alive=P.filter(p=>p.alive);
@@ -1139,7 +1140,7 @@ function startMeeting(info){
  if(info.by.isBot)m.events.push({t:.5,who:info.by,text:info.body?`I FOUND ${m.victim.name.toUpperCase()} IN ${m.room.toUpperCase()}!`:(info.vent?`I SAW SOMEONE JUMP IN A VENT!`:`EMERGENCY MEETING! WE NEED TO TALK!`)});
  bots.slice(0,6).forEach(b=>{t+=rnd(1.3,2.6);const ev=botLine(b,m);m.events.push({t,who:b,text:ev.text,acc:ev.acc,vouch:ev.vouch})});
  m.events.sort((a,b)=>a.t-b.t);
- bots.forEach(b=>m.voteAt[b.id]=PHASE_TALK+rnd(1.5,PHASE_VOTE-3));
+ bots.forEach(b=>m.voteAt[b.id]=PHASE_TALK+rnd(1.5,12));
  const by=info.by.name;
  const infoTxt=info.body?`BODY FOUND: ${m.victim.name} IN ${m.room}`:(info.vent?`${by} SAW A VENT!`:`EMERGENCY BUTTON PRESSED BY ${by}`);
  chat(null,info.body?`${by} reported a body in ${m.room}.`:(info.vent?`${by} saw someone use a vent!`:`${by} called an emergency meeting.`),true);
@@ -1179,7 +1180,7 @@ function refreshMeetingUI(){
  if(m.phase==='talk')tm=Math.max(0,Math.ceil(PHASE_TALK-m.t))+'S';else if(m.phase==='vote'){title='VOTE!';tm=Math.max(0,Math.ceil(PHASE_TALK+PHASE_VOTE-m.t))+'S'}else title='VOTES IN';
  if(title!==lastTitle){$('mtitle').textContent=title;lastTitle=title}
  $('mtimer').textContent=tm;renderChat();$('chatin').disabled=!me().alive;
- const sig=m.phase+'|'+JSON.stringify(m.votes)+'|'+P.map(p=>p.alive?1:0).join('')+'|'+me().alive;
+ const sig=m.phase+'|'+JSON.stringify(m.votes)+'|'+JSON.stringify(m.ready||{})+'|'+(m.hn||1)+'|'+P.map(p=>p.alive?1:0).join('')+'|'+me().alive;
  if(sig!==cardSig){cardSig=sig;buildCards()}
 }
 function buildCards(){
@@ -1202,10 +1203,27 @@ function buildCards(){
   }
   el.appendChild(d);
  });
- $('mskip').disabled=!canVote;
- $('mnote').textContent=(G.myClue?'CLUE - '+G.myClue.replace('NEARBY WHEN IT HAPPENED: ','NEARBY: ')+'   ':'')+(!me().alive?'GHOSTS CAN\'T VOTE':(m.votes[ME]!==undefined?'YOUR VOTE IS IN':(m.phase==='talk'?'VOTING OPENS SOON...':'')));
+ const rdy=m.ready||{},rcnt=Object.keys(rdy).length,htot=m.hn||1,meRdy=!!rdy[ME];
+ const rb=$('mready'),sb=$('mskip');
+ rb.style.display=m.phase==='talk'?'':'none';
+ rb.disabled=!me().alive||meRdy;
+ rb.textContent=meRdy?(htot>1?'READY ('+rcnt+'/'+htot+')':'READY!'):(htot>1&&rcnt>0?'READY TO VOTE ('+rcnt+'/'+htot+')':'READY TO VOTE');
+ sb.style.display=m.phase==='talk'?'none':'';
+ sb.disabled=!canVote;
+ $('mnote').textContent=(G.myClue?'CLUE - '+G.myClue.replace('NEARBY WHEN IT HAPPENED: ','NEARBY: ')+'   ':'')+(!me().alive?'GHOSTS CAN\'T VOTE':(m.votes[ME]!==undefined?'YOUR VOTE IS IN':(m.phase==='talk'?'DISCUSS BEFORE VOTING...':'')));
 }
+$('mready').onclick=()=>act({t:'ready'});
 $('mskip').onclick=()=>act({t:'vote',x:-1});
+function doReady(id){
+ const m=G.m;if(!m||G.state!=='meeting'||m.phase!=='talk'||!P[id]||!P[id].alive||P[id].isBot)return;
+ m.ready=m.ready||{};if(m.ready[id])return;
+ m.ready[id]=1;if(id===ME)sndClick();
+ const hum=P.filter(p=>!p.isBot&&p.alive);
+ m.hn=hum.length;
+ const cnt=hum.filter(p=>m.ready[p.id]).length;
+ if(hum.length>1)chat(null,P[id].name.toUpperCase()+' IS READY TO VOTE ('+cnt+'/'+hum.length+').',true);
+ if(hum.length&&cnt>=hum.length){m.t=PHASE_TALK;m.phase='vote';sfxAll('meet')}
+}
 function doSus(id,tid){const m=G.m;if(!m||!P[id].alive||!P[tid]||!P[tid].alive||m.phase==='reveal'||m.phase==='done')return;
  chat(P[id],`I THINK ${P[tid].name.toUpperCase()} IS SUS!`);
  P.forEach(b=>{if(b.isBot&&b.alive&&b.sawKiller==null&&!b.cleared[tid])b.susp[tid]=(b.susp[tid]||0)+(b.isThief?0:(isSolo()?.8:1.2))});m.accused[tid]=(m.accused[tid]||0)+1;
@@ -1658,7 +1676,7 @@ function hostSnap(dt){
   s.conn.send({t:'s',time:G.time,done:G.done,total:G.total,lo:G.lights.out,lz:G.lights.zone,lc:G.lights.cd,mc:G.meetCd,co:G.camOff?1:0,cw:G.camWatch?1:0,kl:G.kills,kt:G.killTarget,al:G.alarm?{r:G.alarm.room,n:G.alarm.name,t:G.alarm.t,h:G.alarm.hold}:null,dl:G.locks.map(l=>l.r),
    p:P.map(p=>{const o={id:p.id,x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10,a:p.alive,g:p.ghost,f:p.face,m:p.moving,v:p.inVent,k:p.kcd,b:p.buttons,tp:p.tpSeq,sc:p.scanning?1:0,sh:p.shiftId,th:(p.id===s.id||(v.isThief&&p.shiftId<0))?p.isThief:false};if(p.id===s.id){o.tk=p.tasks.map(t=>[t.s,t.done?1:0]);o.ro=p.role;o.ab=p.abil;o.cc=p.cleanCd;o.st=Math.round(p.shiftT*10)/10;o.scd=Math.round(p.shiftCd*10)/10}return o}),
    b:bodies.map(b=>[b.id,b.x,b.y,b.ci,b.reported?1:0]),
-   m:G.m?{ph:G.m.phase,t:G.m.t,v:hideV?Object.fromEntries(Object.keys(G.m.votes).map(k=>[k,-2])):G.m.votes,lg:G.m.log}:null});
+   m:G.m?{ph:G.m.phase,t:G.m.t,v:hideV?Object.fromEntries(Object.keys(G.m.votes).map(k=>[k,-2])):G.m.votes,rd:G.m.ready||{},hn:G.m.hn||1,lg:G.m.log}:null});
  }
 }
 
@@ -1684,7 +1702,7 @@ function applySnap(s){
   if(q.ro!==undefined){p.role=q.ro;p.abil=q.ab;p.cleanCd=q.cc;if(q.st!==undefined){p.shiftT=q.st;p.shiftCd=q.scd}}
  });
  bodies=s.b.map(([id,x,y,ci,r])=>({id,x,y,ci,color:COLORS[ci],reported:!!r}));
- if(s.m&&G.m&&G.state==='meeting'){G.m.phase=s.m.ph;G.m.t=s.m.t;G.m.votes=s.m.v;G.m.log=s.m.lg}
+ if(s.m&&G.m&&G.state==='meeting'){G.m.phase=s.m.ph;G.m.t=s.m.t;G.m.votes=s.m.v;G.m.ready=s.m.rd||{};G.m.hn=s.m.hn||1;G.m.log=s.m.lg}
 }
 function onClientData(d){
  switch(d.t){
@@ -1696,7 +1714,7 @@ function onClientData(d){
   case 's':applySnap(d);break;
   case 'al':showAlertLocal(d.x,d.i);break;
   case 'sfx':playSfx(d.k);break;
-  case 'meet':if(G){closeMini();G.state='meeting';G.m={phase:'talk',t:0,votes:{},log:[]};P.forEach(p=>{p.scanning=false;p.watchingCams=false;p.shiftId=-1;p.shiftT=0});$('hud').classList.add('hidden');openMeetingUI(d.info)}break;
+  case 'meet':if(G){closeMini();G.state='meeting';G.m={phase:'talk',t:0,votes:{},ready:{},hn:1,log:[]};P.forEach(p=>{p.scanning=false;p.watchingCams=false;p.shiftId=-1;p.shiftT=0});$('hud').classList.add('hidden');openMeetingUI(d.info)}break;
   case 'eject':showEject(d.msg,d.ci,d.dur);break;
   case 'play':if(G){bodies=[];uiPlay()}break;
   case 'end':if(G)showEnd(d.w,d.why,d.roles,d.sroles);break;
