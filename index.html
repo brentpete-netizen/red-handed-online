@@ -606,7 +606,7 @@ const joy={x:0,y:0,id:null};let ventCd=0;
 function ventJoy(dt){ventCd-=dt;if(ventCd<=0&&Math.abs(joy.x)>.7){act({t:'vmove',d:joy.x>0?1:-1});ventCd=.35}}
 const isHost=()=>net.role!=='client';
 const isSolo=()=>net.role==='solo';
-function mkPlayer(i,ci,name,hat,fit,fc){return{id:i,ci,name:name||NAMES[ci],hat:hat||'none',fit:fit||'plain',fc:fc||'',role:null,abil:0,cleanCd:0,shiftId:-1,shiftT:0,shiftCd:0,clue:null,clueIds:null,color:COLORS[ci],spr:getSprites(ci,hat,fit),x:SPAWN[i][0],y:SPAWN[i][1],tx:SPAWN[i][0],ty:SPAWN[i][1],alive:true,isThief:false,isBot:true,ghost:false,tasks:[],kcd:0,buttons:1,inVent:-1,tpSeq:0,scanning:false,watchingCams:false,trailT:0,cleared:{},
+function mkPlayer(i,ci,name,hat,fit,fc){const sp=SPAWN[i]||[BUTTON.x,BUTTON.y];return{id:i,ci,name:name||NAMES[ci],hat:hat||'none',fit:fit||'plain',fc:fc||'',role:null,abil:0,cleanCd:0,shiftId:-1,shiftT:0,shiftCd:0,clue:null,clueIds:null,color:COLORS[ci],spr:getSprites(ci,hat,fit),x:sp[0],y:sp[1],tx:sp[0],ty:sp[1],alive:true,isThief:false,isBot:true,ghost:false,tasks:[],kcd:0,buttons:1,inVent:-1,tpSeq:0,scanning:false,watchingCams:false,trailT:0,cleared:{},
  face:0,moving:false,anim:0,mode:'idle',t:0,goal:null,fld:null,seen:{},susp:{},sawKiller:null,sawVent:false,lastRoom:'Lobby',rooms:['Lobby'],reactT:0,obsT:rnd(0,.3),huntT:rnd(0,.5),stuckT:0,lx:0,ly:0,chase:null,chaseT:0,cT:0,foundBody:null,fakeRoom:pick(ROOMS.map(r=>r.name))}}
 function newG(total){return{state:'intro',time:0,total,done:0,lights:{out:false,cd:25,fixer:null,fixT:0,zone:null},meetCd:8,alert:null,m:null,stepT:0,mini:null,alarmT:0,meetId:0,alarm:null,camOff:false,camFixer:null,camWatch:false,btnAnim:null,trails:[],seenScanned:{},fx:[],shake:0,locks:[],lockSig:'[]',myClue:'',kills:0,killTarget:5}}
 function newGame(humans,prefs){
@@ -1522,7 +1522,7 @@ function afterMeeting(){
  bodies=[];G.meetCd=10;G.alarm=null;G.locks=[];applyLocks([]);G.btnAnim=null;G.trails=[];
  P.forEach((p,i)=>{
   if(!p.alive&&!p.ghost){if(p.isBot){p.x=-999;p.y=-999}return}
-  const sp=SPAWN[i];p.x=sp[0];p.y=sp[1];p.tpSeq++;p.inVent=-1;p.scanning=false;p.watchingCams=false;p.shiftId=-1;p.shiftT=0;p.shiftCd=Math.min(p.shiftCd,8);p.mode='idle';p.chase=null;p.sawKiller=null;p.sawVent=false;p.foundBody=null;p.reactT=0;p.seen={};p.susp={};p.fld=null;p.moving=false;p.clue=null;p.clueIds=null;if(p.role==='detective')p.abil=1;if(p.isThief)p.kcd=Math.max(p.kcd,isSolo()&&p.isBot?20:12)});
+  const sp=SPAWN[i]||[BUTTON.x,BUTTON.y];p.x=sp[0];p.y=sp[1];p.tpSeq++;p.inVent=-1;p.scanning=false;p.watchingCams=false;p.shiftId=-1;p.shiftT=0;p.shiftCd=Math.min(p.shiftCd,8);p.mode='idle';p.chase=null;p.sawKiller=null;p.sawVent=false;p.foundBody=null;p.reactT=0;p.seen={};p.susp={};p.fld=null;p.moving=false;p.clue=null;p.clueIds=null;if(p.role==='detective')p.abil=1;if(p.isThief)p.kcd=Math.max(p.kcd,isSolo()&&p.isBot?20:12)});
  bc({t:'play'});uiPlay();
  checkWin();
 }
@@ -1878,7 +1878,7 @@ class MqttClient{
     let off=2+tl;if((hdr&6)!==0)off+=2;
     const raw=pay.subarray(off);
     if(!raw.length){if(this.onmessage)this.onmessage(topic,null)}
-    else{try{const msg=JSON.parse(_td.decode(raw));if(this.onmessage)this.onmessage(topic,msg)}catch(e){}}
+    else{let msg;try{msg=JSON.parse(_td.decode(raw))}catch(e){continue}if(this.onmessage)this.onmessage(topic,msg)}
    }
   }
  }
