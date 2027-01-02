@@ -262,7 +262,7 @@ body.touch #muteb{left:18px;bottom:150px;transform:none}
     <div id="freqs" class="flist"></div>
     <div id="flist" class="flist"></div>
   </div>
-  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 30 - 2026-12-31</div>
+  <div id="ver" style="font-size:8px;color:#6a5a9a">BUILD 31 - 2027-01-01</div>
 </div>
 
 <div id="lobby" class="ov hidden">
@@ -626,7 +626,7 @@ function newGame(humans,prefs){
  if(opts.roles.shapeshifter&&th[ti]){th[ti].role='shapeshifter';ti++}
  if(opts.roles.janitor&&th[ti]&&rint(100)<60){th[ti].role='janitor';ti++}
  let total=0;
- P.forEach(p=>{p.tasks=pickTasks(opts.tasks);if(!p.isThief)total+=p.tasks.length;if(p.isThief)p.kcd=opts.kcd+(isSolo()&&p.isBot?18:8)});
+ P.forEach(p=>{p.tasks=pickTasks(opts.tasks);if(!p.isThief)total+=p.tasks.length;if(p.isThief)p.kcd=opts.kcd+(p.isBot?(isSolo()?32:26):8)});
  bodies=[];G=newG(total);camx=camy=0;
  G.killTarget=Math.min(({1:7,2:6,3:5}[nThieves]||6),P.filter(p=>!p.isThief).length);
 }
@@ -944,7 +944,7 @@ function knockOut(k,v){
  if(!nearIds.length){const dd=pick(P.filter(o=>o.alive&&o!==k&&o!==v));if(dd)nearIds.push(shownId(dd))}
  body.near=shuffle([...new Set([kid].concat(nearIds))]);
  fxAll('ko',v.x,v.y,v.color);
- k.x=v.x;k.y=v.y;k.kcd=opts.kcd+(isSolo()&&k.isBot?12:0);k.tpSeq++;sfxAll('kill');
+ k.x=v.x;k.y=v.y;k.kcd=opts.kcd+(k.isBot?(isSolo()?28:22):0);k.tpSeq++;sfxAll('kill');
  if(!v.isBot){v.ghost=true;v.inVent=-1;if(v.id===ME&&G.mini&&['sab','shift','lights','cambreak'].includes(G.mini.kind))closeMini();alertTo(v.id,'YOU WERE KNOCKED OUT! HELP FROM THE SHADOWS',true)}
  else if(!v.isThief)G.total-=v.tasks.filter(t=>!t.done).length;
  const solo=isSolo();
@@ -1557,7 +1557,7 @@ function afterMeeting(){
  if(G.state==='end')return;
  P.forEach((p,i)=>{
   if(!p.alive&&!p.ghost){if(p.isBot){p.x=-999;p.y=-999}return}
-  const sp=SPAWN[i]||[BUTTON.x,BUTTON.y];p.x=sp[0];p.y=sp[1];p.tpSeq++;p.inVent=-1;p.scanning=false;p.watchingCams=false;p.shiftId=-1;p.shiftT=0;p.shiftCd=Math.min(p.shiftCd,8);p.mode='idle';p.chase=null;p.sawKiller=null;p.sawVent=false;p.foundBody=null;p.reactT=0;p.seen={};p.susp={};p.fld=null;p.moving=false;p.clue=null;p.clueIds=null;if(p.role==='detective')p.abil=1;if(p.isThief)p.kcd=Math.max(p.kcd,isSolo()&&p.isBot?20:12)});
+  const sp=SPAWN[i]||[BUTTON.x,BUTTON.y];p.x=sp[0];p.y=sp[1];p.tpSeq++;p.inVent=-1;p.scanning=false;p.watchingCams=false;p.shiftId=-1;p.shiftT=0;p.shiftCd=Math.min(p.shiftCd,8);p.mode='idle';p.chase=null;p.sawKiller=null;p.sawVent=false;p.foundBody=null;p.reactT=0;p.seen={};p.susp={};p.fld=null;p.moving=false;p.clue=null;p.clueIds=null;if(p.role==='detective')p.abil=1;if(p.isThief)p.kcd=Math.max(p.kcd,p.isBot?(isSolo()?32:26):12)});
  bc({t:'play'});uiPlay();
  net.snapT=0;hostSnap(1);
 }
@@ -1575,7 +1575,7 @@ function pickGoal(b){
  let s;
  if(G.lights.out&&G.lights.fixer===b.id&&!b.isThief)s=LIGHTS;
  else if(G.camOff&&G.camFixer===b.id&&!b.isThief&&CAMDESK)s=CAMDESK;
- else if(!b.isThief&&Math.random()<.9||b.isThief&&Math.random()<.5){const open=b.tasks.filter(t=>!t.done);s=open.length?S[open[0].s]:pick(REAL)}
+ else if(!b.isThief&&Math.random()<.48||b.isThief&&Math.random()<.5){const open=b.tasks.filter(t=>!t.done);s=open.length?S[open[0].s]:pick(REAL)}
  else s=pick(REAL);
  b.goal=s;b.fld=field(s.x,s.y);b.mode='go';b.stuckT=0;
 }
@@ -1609,25 +1609,27 @@ function updateBot(b,dt){
   else if(bd){b.mode='body';b.fld=null;b.chaseT=0;b.stuckT=0}}return}
  if(b.isThief){
   b.huntT-=dt;
-  if(b.huntT<=0){b.huntT=solo?1.2:.5;
+  if(b.huntT<=0){b.huntT=solo?2.8:2.2;
    if(b.role==='shapeshifter'&&b.shiftId<0&&b.shiftCd<=0&&b.mode!=='chase'){
     const wit=P.filter(o=>o!==b&&o.alive&&!o.isThief&&o.inVent<0&&Math.hypot(o.x-b.x,o.y-b.y)<120&&los(b.x,b.y,o.x,o.y)).length;
-    if(wit===0&&Math.random()<(solo?.12:.25)){const cands=P.filter(o=>o!==b&&o.alive&&!o.isThief);if(cands.length)doShapeshift(b,pick(cands).id)}
+    if(wit===0&&Math.random()<(solo?.12:.2)){const cands=P.filter(o=>o!==b&&o.alive&&!o.isThief);if(cands.length)doShapeshift(b,pick(cands).id)}
    }
    if(b.mode!=='chase'&&b.kcd<=0){
-    const vis=P.filter(o=>o!==b&&o.alive&&!o.isThief&&o.inVent<0&&Math.hypot(o.x-b.x,o.y-b.y)<(solo?95:130)&&los(b.x,b.y,o.x,o.y));
-    if(vis.length===1&&Math.random()<(solo?.35:.75)){b.mode='chase';b.chase=vis[0];b.chaseT=0;b.cT=0}
+    const vis=P.filter(o=>o!==b&&o.alive&&!o.isThief&&o.inVent<0&&Math.hypot(o.x-b.x,o.y-b.y)<(solo?82:95)&&los(b.x,b.y,o.x,o.y));
+    if(vis.length===1&&Math.random()<(solo?.18:.24)){b.mode='chase';b.chase=vis[0];b.chaseT=0;b.cT=0}
    }
-   if(G.lights.cd<=0&&b.kcd<8&&Math.random()<(solo?.02:.04))botSabotage();
+   if(G.lights.cd<=0&&b.kcd<10&&Math.random()<(solo?.02:.03))botSabotage();
   }
  }
  if(G.alarm&&!b.isThief&&G.alarm.bots.includes(b.id)&&b.mode!=='alarm'&&b.mode!=='body'&&b.mode!=='button'){b.mode='alarm';b.fld=null;b.scanning=false}
- const sp=b.mode==='chase'?(solo?55:62):52;
+ const sp=b.mode==='chase'?(solo?50:54):46;
  switch(b.mode){
-  case 'idle':pickGoal(b);break;
+  case 'idle':{
+   if(b.pauseT>0&&!(G.lights.out&&G.lights.fixer===b.id)&&!(G.camOff&&G.camFixer===b.id)){b.pauseT-=dt;break}
+   pickGoal(b);break}
   case 'go':{
    b.stuckT+=dt;
-   if(stepField(b,b.fld,dt,sp)){b.mode='work';b.t=rnd(3.2,5.4);b.scanning=!b.isThief&&b.goal&&b.goal.type==='scan'&&b.tasks.some(t=>t.s===b.goal.i&&!t.done)}
+   if(stepField(b,b.fld,dt,sp)){b.mode='work';const urg=b.goal===LIGHTS||b.goal===CAMDESK;b.t=urg?rnd(3.2,5.0):rnd(7.5,13.0);b.scanning=!b.isThief&&b.goal&&b.goal.type==='scan'&&b.tasks.some(t=>t.s===b.goal.i&&!t.done)}
    else if(b.stuckT>1.5){if(Math.hypot(b.x-b.lx,b.y-b.ly)<3)pickGoal(b);b.lx=b.x;b.ly=b.y;b.stuckT=0}
    break}
   case 'work':{
@@ -1640,6 +1642,7 @@ function updateBot(b,dt){
     if(b.goal===LIGHTS){if(G.lights.out)fixLights()}
     else if(b.goal===CAMDESK){if(G.camOff)fixCams()}
     else if(b.goal){const t=b.tasks.find(t=>t.s===b.goal.i&&!t.done);if(t){t.done=true;if(!b.isThief){G.done++;checkWin()}}}
+    b.pauseT=rnd(1.8,3.8);
     b.mode='idle'}
    break}
   case 'button':{
@@ -1663,16 +1666,16 @@ function updateBot(b,dt){
    b.cT+=dt;b.chaseT-=dt;
    if(b.chaseT<=0){b.chaseT=.3;b.fld=bfs(clamp(Math.floor(v.x/T),0,MW-1),clamp(Math.floor(v.y/T),0,MH-1))}
    const d=Math.hypot(v.x-b.x,v.y-b.y);
-   if(d<20&&(!solo||b.cT>.6)){
-    const wit=P.filter(o=>o!==b&&o!==v&&o.alive&&!o.isThief&&o.inVent<0&&Math.hypot(o.x-b.x,o.y-b.y)<110&&los(b.x,b.y,o.x,o.y)).length;
-    if(wit===0||Math.random()<.02){knockOut(b,v);b.mode='idle';if(b.role==='janitor'&&Math.random()<.6&&bodies.length)bodies[bodies.length-1].cleanAt=G.time+rnd(1,2.5);
+   if(d<20&&b.cT>(solo?1.1:.9)){
+    const wit=P.filter(o=>o!==b&&o!==v&&o.alive&&!o.isThief&&o.inVent<0&&Math.hypot(o.x-b.x,o.y-b.y)<135&&los(b.x,b.y,o.x,o.y)).length;
+    if(wit===0){knockOut(b,v);b.mode='idle';if(b.role==='janitor'&&Math.random()<.6&&bodies.length)bodies[bodies.length-1].cleanAt=G.time+rnd(1,2.5);
      if(Math.random()<.4){const vi=nearVent(b,110);if(vi>=0){ventEnter(b,vi);b.t=rnd(2,3.5)}}
      break}
-    else if(b.cT>5){b.mode='idle'}
+    else if(b.cT>4.2){b.mode='idle'}
     else break;
    }
    if(b.fld)stepField(b,b.fld,dt,sp);
-   if(b.cT>(solo?6.5:9)||!los(b.x,b.y,v.x,v.y)&&b.cT>4)b.mode='idle';
+   if(b.cT>(solo?5.0:6.0)||!los(b.x,b.y,v.x,v.y)&&b.cT>2.8)b.mode='idle';
    break}
  }
 }
